@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>夢幻甜美 OC 秘密小屋</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cocoa: #241615;
+      --rose-brown: #BFA9A6;
+      --cream-pink: #FEF2F1;
+      --cocoa-dark: #4A3533;
+      --mocha: #6D4E4B;
+      --milktea: #987470;
+      --blush: #EBC8C4;
+      --gold: #F7D275;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg-cocoa);
+      font-family: 'Zen Maru Gothic', sans-serif;
+      color: var(--cocoa-dark);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+
+    canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    #viewport-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      touch-action: none;
+      cursor: grab;
+      display: block;
+    }
+    #viewport-canvas:active { cursor: grabbing; }
+
+    .px-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: #FEF2F1;
+      border: 2.5px solid #4A3533;
+      box-shadow: inset 0 0 0 2px #FFF9F8, 0 3px 0 #4A3533;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s;
+      cursor: pointer;
+    }
+    .px-btn:hover { background-color: #FFF9F8; }
+    .px-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #EBC8C4, 0 1px 0 #4A3533; }
+    .px-btn.is-on {
+      background-color: #6D4E4B;
+      color: #FEF2F1;
+      box-shadow: inset 0 0 0 2px #987470, 0 1px 0 #241615;
+    }
+
+    .argyle-sheet {
+      background-color: #FEF2F1;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(191,169,166,0.16) 0px, rgba(191,169,166,0.16) 11px, transparent 11px, transparent 22px),
+        repeating-linear-gradient(-45deg, rgba(191,169,166,0.16) 0px, rgba(191,169,166,0.16) 11px, transparent 11px, transparent 22px);
+    }
+    .px-modal {
+      border: 3.5px solid #4A3533;
+      border-radius: 18px;
+      box-shadow: 0 12px 0 rgba(18, 10, 10, 0.65), inset 0 0 0 3px #FFF9F8;
+    }
+    .px-action {
+      border: 2.5px solid #4A3533;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 #4A3533;
+      transition: transform 0.08s;
+      cursor: pointer;
+    }
+    .px-action:active { transform: translateY(2px); box-shadow: 0 1px 0 #4A3533; }
+
+    .book-stage { perspective: 1000px; }
+    .book-flap {
+      transform-origin: left center;
+      transition: transform 0.85s cubic-bezier(0.24, 0.85, 0.3, 1);
+    }
+    .book-opened .book-flap { transform: rotateY(-160deg); }
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(247,210,117,0.65); }
+      50% { box-shadow: 0 0 38px rgba(247,210,117,1); }
+    }
+    .page-glow { animation: goldPulse 1.2s infinite ease-in-out; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #F4E1DE; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: #BFA9A6; border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+  <!-- 全畫面點陣像素畫布 -->
+  <canvas id="viewport-canvas"></canvas>
+
+  <!-- 左上角純圖示控制列（無任何 Emoji 與遮擋文字） -->
+  <div class="fixed top-3 left-3 z-30 flex flex-wrap items-center gap-1.5 max-w-[94vw]" style="padding-top: env(safe-area-inset-top);">
+    <button onclick="openModal('modal-wallpaper')" class="px-btn" aria-label="壁紙裝潢">
+      <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="4" width="4" height="5" fill="#F29EB0"/><rect x="10" y="4" width="4" height="5" fill="#F29EB0"/>
+        <rect x="6" y="5" width="4" height="4" fill="#D96B84"/><rect x="4" y="9" width="2" height="4" fill="#F29EB0"/>
+        <rect x="10" y="9" width="2" height="4" fill="#F29EB0"/><path d="M2 4h4v5H2zm8 0h4v5h-4zM6 5h4v4H6z" fill="none" stroke="#4A3533" stroke-width="1"/>
+      </svg>
+    </button>
+    <button id="btn-furn-mode" onclick="toggleFurnDrawer()" class="px-btn" aria-label="方格傢俱佈置">
+      <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="3" y="4" width="10" height="5" fill="#C9A39E"/><rect x="2" y="7" width="12" height="5" fill="#BFA9A6"/>
+        <rect x="4" y="12" width="2" height="2" fill="#4A3533"/><rect x="10" y="12" width="2" height="2" fill="#4A3533"/>
+        <path d="M3 4h10v3H3zM2 7h12v5H2z" fill="none" stroke="#4A3533" stroke-width="1"/>
+      </svg>
+    </button>
+    <button id="btn-sticker-mode" onclick="toggleStickerDrawer()" class="px-btn" aria-label="手繪小物貼紙箱">
+      <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="3" y="3" width="10" height="10" rx="2" fill="#EBC8C4" stroke="#4A3533" stroke-width="1.2"/>
+        <rect x="5" y="5" width="2" height="2" fill="#D96B84"/><rect x="9" y="5" width="2" height="2" fill="#F7D275"/>
+        <rect x="5" y="9" width="2" height="2" fill="#8BA888"/><rect x="10" y="9" width="2" height="2" fill="#FEF2F1"/>
+      </svg>
+    </button>
+    <button onclick="openModal('modal-avatar')" class="px-btn" aria-label="OC 像素小人外觀工作室">
+      <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="4" y="2" width="8" height="4" fill="#6E4743"/><rect x="3" y="4" width="2" height="8" fill="#6E4743"/>
+        <rect x="11" y="4" width="2" height="8" fill="#6E4743"/><rect x="5" y="5" width="6" height="5" fill="#FCE5DC"/>
+        <rect x="6" y="7" width="1" height="1" fill="#4A3533"/><rect x="9" y="7" width="1" height="1" fill="#4A3533"/>
+        <rect x="4" y="10" width="8" height="4" fill="#FEF2F1" stroke="#4A3533" stroke-width="1"/>
+      </svg>
+    </button>
+    <div class="w-px h-6 bg-[#BFA9A6]/50 mx-0.5"></div>
+    <button onclick="zoomView(0.35)" class="px-btn font-black text-base text-[#4A3533]" aria-label="放大">＋</button>
+    <button onclick="zoomView(-0.35)" class="px-btn font-black text-base text-[#4A3533]" aria-label="縮小">－</button>
+    <button onclick="resetView()" class="px-btn font-bold text-xs text-[#4A3533]" aria-label="置中">⟲</button>
+  </div>
+
+  <!-- 底部抽屜 A：全物件方格移動與佈置系統（含傢俱、床頭櫃、地毯、窗戶、相框） -->
+  <div id="drawer-furn" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg bg-[#FEF2F1]/96 border-[#4A3533] rounded-2xl shadow-2xl p-3 z-40" style="border-width: 3px; margin-bottom: env(safe-area-inset-bottom);">
+    <div class="flex items-center justify-between pb-1.5 mb-2 border-b-2 border-[#BFA9A6]">
+      <span class="font-bold text-xs text-[#4A3533]">方格佈置：點選任一傢俱/地毯/窗戶/相框後點擊方格或方向鍵移動</span>
+      <div class="flex items-center gap-1 shrink-0">
+        <button onclick="resetAllFurn()" class="px-2 py-1 rounded bg-[#4A3533] text-[#FEF2F1] font-bold text-[10px]">全部歸位</button>
+        <button onclick="toggleFurnDrawer()" class="w-7 h-7 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">✕</button>
+      </div>
+    </div>
+
+    <div id="furn-sel-bar" class="hidden bg-[#FFF9F8] border-2 border-[#987470] rounded-xl px-2.5 py-2 mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-col">
+        <span id="furn-sel-name" class="font-bold text-[#4A3533]">已選取物件</span>
+        <span id="furn-sel-coord" class="text-[10px] text-[#987470] font-bold">位置：(0, 0)</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="nudgeSelFurn(-1, 0)" class="w-8 h-8 rounded-lg bg-[#FEF2F1] border-2 border-[#4A3533] font-black text-xs active:bg-[#EBC8C4]">↖</button>
+        <button onclick="nudgeSelFurn(0, -1)" class="w-8 h-8 rounded-lg bg-[#FEF2F1] border-2 border-[#4A3533] font-black text-xs active:bg-[#EBC8C4]">↗</button>
+        <button onclick="nudgeSelFurn(0, 1)" class="w-8 h-8 rounded-lg bg-[#FEF2F1] border-2 border-[#4A3533] font-black text-xs active:bg-[#EBC8C4]">↙</button>
+        <button onclick="nudgeSelFurn(1, 0)" class="w-8 h-8 rounded-lg bg-[#FEF2F1] border-2 border-[#4A3533] font-black text-xs active:bg-[#EBC8C4]">↘</button>
+        <button id="btn-rot-furn" onclick="rotateSelFurn()" class="px-2 h-8 rounded-lg bg-[#F7D275] border-2 border-[#4A3533] font-bold text-[11px]">旋轉</button>
+        <button id="btn-del-extra-furn" onclick="delSelExtraFurn()" class="hidden px-2 h-8 rounded-lg bg-red-500 text-white border-2 border-[#4A3533] font-bold text-[11px]">移除</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <button onclick="selectFurnItem('rug')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">蕾絲圓地毯</button>
+      <button onclick="selectFurnItem('window')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">星河大窗戶</button>
+      <button onclick="selectFurnItem('painting')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">左牆大相框</button>
+      <button onclick="addExtraFurn('nightstand')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 雕花床頭櫃</button>
+      <button onclick="addExtraFurn('sofa')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 奶油大沙發</button>
+      <button onclick="addExtraFurn('teatable')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 蕾絲圓茶几</button>
+      <button onclick="addExtraFurn('candle')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 香氛燭台</button>
+      <button onclick="addExtraFurn('plant')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 草莓盆栽</button>
+      <button onclick="addExtraFurn('bookstack')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 古籍書堆</button>
+    </div>
+  </div>
+
+  <!-- 底部抽屜 B：15 款高精細圖一＆圖三點陣貼紙箱 -->
+  <div id="drawer-stickers" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg bg-[#FEF2F1]/96 border-[#4A3533] rounded-2xl shadow-2xl p-3 z-40" style="border-width: 3px; margin-bottom: env(safe-area-inset-bottom);">
+    <div class="flex items-center justify-between pb-1.5 mb-2 border-b-2 border-[#BFA9A6]">
+      <span class="font-bold text-xs text-[#4A3533]">手繪小物貼紙箱（點圖案放入方格，可直接拖曳或調整）</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <label class="px-2.5 py-1 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] text-[11px] font-bold cursor-pointer">
+          <span>+ 上傳 PNG</span>
+          <input type="file" accept="image/*" multiple onchange="handleStickerUpload(event)" class="hidden">
+        </label>
+        <button onclick="clearAllStickers()" class="px-2 py-1 rounded-lg bg-[#4A3533] text-[#FEF2F1] text-[10px] font-bold">清空</button>
+        <button onclick="toggleStickerDrawer()" class="w-7 h-7 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">✕</button>
+      </div>
+    </div>
+    <div id="sticker-edit-bar" class="hidden bg-[#FFF9F8] border-2 border-[#987470] rounded-xl px-2.5 py-1.5 mb-2 flex items-center justify-between gap-2 text-xs">
+      <span class="font-bold shrink-0">已選小物</span>
+      <input type="range" id="sticker-scale-range" min="0.4" max="2.5" step="0.05" oninput="updateStickerScale()" class="w-24 accent-[#6D4E4B]">
+      <div class="flex items-center gap-1">
+        <button onclick="flipSelSticker()" class="px-2 py-1 rounded bg-[#987470] text-white font-bold text-[11px]">翻轉</button>
+        <button onclick="delSelSticker()" class="px-2 py-1 rounded bg-red-500 text-white font-bold text-[11px]">移除</button>
+      </div>
+    </div>
+    <div id="sticker-tray" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+  </div>
+
+  <!-- 古書翻開金光過場動畫 -->
+  <div id="book-anim-overlay" class="fixed inset-0 bg-[#241615]/82 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="book-stage flex flex-col items-center">
+      <div id="book-3d-box" class="relative w-64 h-80 sm:w-72 sm:h-96">
+        <div class="page-glow absolute inset-0 bg-[#FFF9F8] border-4 border-[#4A3533] rounded-r-2xl rounded-l-md p-5 flex flex-col items-center justify-center text-center">
+          <div class="text-xl text-[#D4A43C] tracking-widest mb-2">✦ ✧ ✦</div>
+          <p class="font-serif-tc font-bold text-base text-[#4A3533] tracking-widest">「古卷啟封，星河入夢」</p>
+          <p class="text-xs text-[#987470] mt-2">正在展開古文破譯筆記庫與自繪書封架…</p>
+          <div class="mt-4 text-lg text-[#F7D275]">✦ ✧ ✦</div>
+        </div>
+        <div class="book-flap absolute inset-0 bg-gradient-to-br from-[#987470] via-[#6D4E4B] to-[#241615] border-4 border-[#F7D275] rounded-r-2xl rounded-l-md p-5 flex flex-col items-center justify-center shadow-2xl">
+          <div class="w-full h-full border-2 border-[#F7D275]/75 rounded-xl flex flex-col items-center justify-center p-4">
+            <svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges" class="mb-3">
+              <rect x="2" y="2" width="12" height="12" fill="#F7D275"/><rect x="3" y="3" width="10" height="10" fill="#6D4E4B"/>
+              <rect x="5" y="5" width="6" height="2" fill="#F7D275"/><rect x="5" y="9" width="6" height="1" fill="#FEF2F1"/>
+            </svg>
+            <div class="font-serif-tc font-bold text-lg text-[#F7D275] tracking-widest border-y border-[#F7D275]/60 py-1.5 px-3">星夜古文手札</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 1：OC 像素小人外觀工作室 & 獨立雙縮放拉桿 ==================== -->
+  <div id="modal-avatar" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-3 md:p-5 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="bg-[#F4DFDC] border-b-3 border-[#4A3533] px-5 py-3 flex items-center justify-between" style="border-bottom-width:3px;">
+        <h2 class="text-base md:text-lg font-bold text-[#4A3533]">OC 像素小人外觀工作室 & 自繪立繪上傳</h2>
+        <button onclick="closeModal('modal-avatar')" class="w-8 h-8 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] font-bold">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="bg-[#FFF9F8] border-2 border-[#4A3533] rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-[#4A3533]">上傳自繪透明底 PNG</h3>
+              <p class="text-xs text-[#987470] mt-0.5">可分別上傳「平時站立」與「上床抱小熊睡覺」兩張圖，下方滑桿可獨立調整大小</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <label class="px-action bg-[#F7D275] text-[#4A3533] font-bold px-3 py-1.5 text-xs cursor-pointer">
+                <span>+ 站立小人 PNG</span>
+                <input type="file" accept="image/*" onchange="handleCustomSpriteUpload(event)" class="hidden">
+              </label>
+              <label class="px-action bg-[#EBC8C4] text-[#4A3533] font-bold px-3 py-1.5 text-xs cursor-pointer">
+                <span>+ 睡覺小人 PNG</span>
+                <input type="file" accept="image/*" onchange="handleCustomSleepUpload(event)" class="hidden">
+              </label>
+              <button id="btn-clear-sprite" onclick="clearCustomSprite()" class="hidden px-action bg-[#FEF2F1] text-[#987470] font-bold px-2.5 py-1.5 text-xs">切回內建點陣</button>
+            </div>
+          </div>
+
+          <!-- 獨立雙縮放拉桿列（永遠顯示，隨時微調站立與睡覺大小） -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#EBC8C4]">
+            <div id="custom-sprite-size-bar" class="bg-[#F4DFDC] border border-[#987470] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#4A3533] shrink-0">站立立繪縮放：</span>
+              <input type="range" id="inp-sprite-scale" min="0.4" max="1.8" step="0.05" oninput="updateAvatarOpt('customSpriteScale', parseFloat(this.value))" class="flex-1 accent-[#6D4E4B]">
+              <span id="lbl-sprite-scale" class="text-xs font-bold w-10 text-right">1.00x</span>
+            </div>
+            <div id="custom-sleep-size-bar" class="bg-[#F4DFDC] border border-[#987470] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#4A3533] shrink-0">睡覺立繪縮放：</span>
+              <input type="range" id="inp-sleep-scale" min="0.4" max="1.8" step="0.05" oninput="updateAvatarOpt('customSleepScale', parseFloat(this.value))" class="flex-1 accent-[#6D4E4B]">
+              <span id="lbl-sleep-scale" class="text-xs font-bold w-10 text-right">1.00x</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 flex flex-col items-center bg-[#FFF9F8] border-2 border-[#4A3533] rounded-2xl p-4">
+            <span class="text-[11px] font-bold text-[#987470] mb-2">即時點陣造型預覽</span>
+            <canvas id="avatar-preview-canvas" width="144" height="192" class="w-36 h-48 bg-[#FEF2F1] border-2 border-[#BFA9A6] rounded-xl"></canvas>
+            <label class="mt-2.5 flex items-center gap-1.5 text-xs font-bold text-[#4A3533] cursor-pointer">
+              <input type="checkbox" id="chk-hold-bear" onchange="updateAvatarOpt('holdBear', this.checked)" class="accent-[#6D4E4B] w-4 h-4">
+              <span>懷裡抱著迷你棕色小熊</span>
+            </label>
+          </div>
+
+          <div class="md:col-span-7 space-y-3 bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-4">
+            <div>
+              <label class="block text-xs font-bold mb-1">1. 瀏海造型</label>
+              <div id="grid-bangs" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">2. 後髮髮型</label>
+              <div id="grid-hairstyle" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+            </div>
+            <div class="bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">3. 主髮色：</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="color" id="inp-hair-color" oninput="updateAvatarOpt('hairColor', this.value)" class="w-6 h-6 rounded border border-[#4A3533]">
+                  <div id="swatches-hair" class="flex gap-1"></div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-[#EBC8C4]">
+                <select id="sel-grad-mode" onchange="updateAvatarOpt('gradientMode', this.value)" class="px-2 py-1 bg-[#FFF9F8] border border-[#4A3533] rounded-lg text-xs font-bold">
+                  <option value="gradient">髮尾粉霧漸變</option>
+                  <option value="streaks">雙側挑染髮束</option>
+                  <option value="none">無挑染漸變</option>
+                </select>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-[#987470]">漸變/挑染色：</span>
+                  <input type="color" id="inp-tip-color" oninput="updateAvatarOpt('tipColor', this.value)" class="w-6 h-6 rounded border border-[#4A3533]">
+                  <div id="swatches-tip" class="flex gap-1"></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">4. 荷葉邊睡裙 / 洋裝款式與顏色</label>
+              <div id="grid-outfit" class="grid grid-cols-3 gap-1.5 mb-2"></div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-[#987470]">裙裝主色：</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="color" id="inp-outfit-color" oninput="updateAvatarOpt('outfitColor', this.value)" class="w-6 h-6 rounded border border-[#4A3533]">
+                  <div id="swatches-outfit" class="flex gap-1"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">5. 慵懶大眼瞳色：</span>
+              <div class="flex items-center gap-1.5">
+                <input type="color" id="inp-eye-color" oninput="updateAvatarOpt('eyeColor', this.value)" class="w-6 h-6 rounded border border-[#4A3533]">
+                <div id="swatches-eye" class="flex gap-1"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#F4DFDC] border-t-2 border-[#BFA9A6] px-5 py-3 flex items-center justify-between">
+        <button onclick="resetAvatarDefault()" class="px-action bg-[#FFF9F8] text-[#987470] font-bold px-3 py-1.5 text-xs">恢復預設</button>
+        <button onclick="closeModal('modal-avatar')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">完成並回到小屋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：壁紙裝潢（獨立壁紙面板） ==================== -->
+  <div id="modal-wallpaper" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[#BFA9A6] pb-2">
+        <h3 class="text-base font-bold text-[#4A3533]">小屋壁紙裝潢</h3>
+        <button onclick="closeModal('modal-wallpaper')" class="font-bold text-lg text-[#987470]">✕</button>
+      </div>
+      <div id="wallpaper-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      <div class="bg-[#FFF9F8] border-2 border-dashed border-[#987470] rounded-xl p-3 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold">上傳自繪壁紙圖片：</span>
+        <label class="px-action bg-[#FEF2F1] font-bold px-3 py-1.5 text-xs cursor-pointer">
+          <span>+ 選擇圖片</span>
+          <input type="file" accept="image/*" onchange="handleWallpaperUpload(event)" class="hidden">
+        </label>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeModal('modal-wallpaper')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">套用並關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：OC 角色設定與夢境手札（點擊書桌筆記本開啟） ==================== -->
+  <div id="modal-character" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-3 md:p-5 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="bg-[#F4DFDC] border-b-2 border-[#4A3533] px-5 py-3 flex items-center justify-between">
+        <h2 class="text-base md:text-lg font-bold text-[#4A3533]">OC 角色設定與夢境手札</h2>
+        <button onclick="closeModal('modal-character')" class="w-8 h-8 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <div class="md:col-span-4 flex flex-col items-center bg-[#FFF9F8] border-2 border-[#4A3533] rounded-2xl p-3">
+            <img id="oc-portrait-img" src="" alt="OC立繪" class="w-full aspect-square object-contain rounded-xl border border-[#BFA9A6] bg-[#FEF2F1]">
+            <label class="mt-2.5 px-action bg-[#FEF2F1] font-bold px-3 py-1.5 text-xs cursor-pointer w-full text-center">
+              <span>+ 上傳角色立繪/設定圖</span>
+              <input type="file" accept="image/*" onchange="handlePortraitUpload(event)" class="hidden">
+            </label>
+            <button onclick="exportCharCardPNG()" class="mt-2 px-action bg-[#F7D275] text-[#4A3533] font-bold px-3 py-1.5 text-xs w-full text-center">
+              匯出 PNG 角色設定卡
+            </button>
+          </div>
+          <div class="md:col-span-8 space-y-2.5 bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-4">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#987470]">少女名字</label>
+                <input type="text" id="oc-name" oninput="saveCharForm()" class="w-full px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#987470]">稱號 / 英文名</label>
+                <input type="text" id="oc-title" oninput="saveCharForm()" class="w-full px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-bold">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#987470]">專長 / 能力</label>
+                <input type="text" id="oc-skill" oninput="saveCharForm()" class="w-full px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-bold">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#987470]">代表物與喜好</label>
+                <input type="text" id="oc-likes" oninput="saveCharForm()" class="w-full px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-bold">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#987470]">代表語錄 / 睡前呢喃</label>
+              <input type="text" id="oc-quote" oninput="saveCharForm()" class="w-full px-3 py-1.5 bg-[#FEF2F1] border-l-4 border-[#6D4E4B] rounded-r-xl text-xs italic font-bold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#987470]">背景故事與睡夢穿越設定</label>
+              <textarea id="oc-story" rows="4" oninput="saveCharForm()" class="w-full p-2.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs leading-relaxed"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[#987470]">小屋存檔備份（自動儲存於本機）：</span>
+          <div class="flex items-center gap-2">
+            <button onclick="exportBackupJSON()" class="px-action bg-[#FEF2F1] font-bold px-3 py-1 text-xs">匯出 JSON 備份</button>
+            <label class="px-action bg-[#FEF2F1] font-bold px-3 py-1 text-xs cursor-pointer">
+              <span>匯入還原</span>
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="bg-[#F4DFDC] border-t-2 border-[#BFA9A6] px-5 py-3 flex justify-end">
+        <button onclick="closeModal('modal-character')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">闔上手札並儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 4：古文解讀筆記庫 & 自繪書封陳列架（點擊書櫃開啟） ==================== -->
+  <div id="modal-ancient" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-3 md:p-5 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="bg-[#F4DFDC] border-b-2 border-[#4A3533] px-5 py-3 flex items-center justify-between">
+        <h2 class="text-base md:text-lg font-bold text-[#4A3533]">古文解讀筆記庫 & 自繪書封陳列架</h2>
+        <button onclick="closeModal('modal-ancient')" class="w-8 h-8 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="bg-[#FFF9F8] border-2 border-[#987470] rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">上傳自繪書本封面放進書櫃展示（最多 3 本）：</span>
+            <label class="px-action bg-[#FEF2F1] font-bold px-3 py-1 text-xs cursor-pointer">
+              <span>+ 上傳書封</span>
+              <input type="file" accept="image/*" onchange="handleBookCoverUpload(event)" class="hidden">
+            </label>
+          </div>
+          <div id="custom-books-row" class="flex items-center gap-2 overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-2.5">
+          <h3 class="text-xs font-bold text-[#4A3533]">新增古文破譯筆記</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="anc-source" placeholder="典籍出處 (例：《星夜夢華錄》)" class="px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-bold">
+            <input type="text" id="anc-orig" placeholder="古文原文..." class="sm:col-span-2 px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-serif-tc">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <textarea id="anc-trans" rows="2" placeholder="白話譯文..." class="p-2 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs"></textarea>
+            <textarea id="anc-clue" rows="2" placeholder="夢境穿越線索..." class="p-2 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="addAncientNote()" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-4 py-1.5 text-xs">收入書櫃</button>
+          </div>
+        </div>
+
+        <div id="ancient-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+      <div class="bg-[#F4DFDC] border-t-2 border-[#BFA9A6] px-5 py-3 flex justify-end">
+        <button onclick="closeModal('modal-ancient')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">合上古籍</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 5：夢境穿越世界日誌（點擊渾天儀開啟） ==================== -->
+  <div id="modal-worlds" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-3 md:p-5 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="bg-[#F4DFDC] border-b-2 border-[#4A3533] px-5 py-3 flex items-center justify-between">
+        <h2 class="text-base md:text-lg font-bold text-[#4A3533]">夢境穿越世界日誌（空心黃銅渾天儀）</h2>
+        <button onclick="closeModal('modal-worlds')" class="w-8 h-8 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-2.5">
+          <h3 class="text-xs font-bold">登錄她在睡夢中抵達的新世界</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="w-name" placeholder="世界名稱 (例：琉璃鐘樓之城)" class="px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs font-bold">
+            <input type="text" id="w-tag" placeholder="世界風格標籤" class="px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs">
+            <input type="text" id="w-trigger" placeholder="入夢契機 (例：抱小熊打盹)" class="px-3 py-1.5 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
+            <textarea id="w-desc" rows="2" placeholder="夢境見聞與古文線索..." class="sm:col-span-2 p-2 bg-[#FEF2F1] border border-[#BFA9A6] rounded-xl text-xs"></textarea>
+            <div class="flex flex-col gap-1.5">
+              <label class="py-1.5 px-2.5 bg-[#FEF2F1] border border-[#4A3533] rounded-xl text-xs font-bold text-center cursor-pointer">
+                <span id="w-img-label">+ 上傳世界插畫</span>
+                <input type="file" accept="image/*" onchange="handleWorldImgSelect(event)" class="hidden">
+              </label>
+              <button onclick="addDreamWorld()" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold py-1.5 text-xs">登錄星圖</button>
+            </div>
+          </div>
+        </div>
+        <div id="worlds-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+      <div class="bg-[#F4DFDC] border-t-2 border-[#BFA9A6] px-5 py-3 flex justify-end">
+        <button onclick="closeModal('modal-worlds')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">返回小屋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 夢境世界全圖放大視窗 -->
+  <div id="modal-world-view" class="fixed inset-0 bg-[#241615]/85 backdrop-blur-xs hidden items-center justify-center p-4 z-50" onclick="closeModal('modal-world-view')">
+    <div class="argyle-sheet px-modal w-full max-w-lg overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-[#F4DFDC] border-b-2 border-[#4A3533] px-4 py-2.5 flex items-center justify-between">
+        <h3 id="wv-title" class="font-bold text-sm text-[#4A3533]">夢境世界觀測畫卷</h3>
+        <button onclick="closeModal('modal-world-view')" class="font-bold text-base text-[#987470]">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <img id="wv-img" src="" alt="世界風景" class="w-full h-52 object-cover rounded-xl border-2 border-[#4A3533] bg-[#241615]">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="wv-tag" class="px-2.5 py-0.5 bg-[#6D4E4B] text-[#FEF2F1] rounded-full text-xs font-bold"></span>
+          <span id="wv-trigger" class="text-xs font-bold text-[#987470]"></span>
+        </div>
+        <p id="wv-desc" class="text-xs leading-relaxed bg-[#FFF9F8] p-3 rounded-xl border border-[#BFA9A6]"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 6：棕色小熊衣櫃 & 上傳自繪小熊 ==================== -->
+  <div id="modal-bear" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[#BFA9A6] pb-2">
+        <h3 class="text-base font-bold text-[#4A3533]">棕色小熊造型衣櫃（可上傳自繪小熊 PNG）</h3>
+        <button onclick="closeModal('modal-bear')" class="font-bold text-lg text-[#987470]">✕</button>
+      </div>
+      <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-xl p-3 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold">上傳透明底小熊圖片：</span>
+        <label class="px-action bg-[#FEF2F1] font-bold px-3 py-1.5 text-xs cursor-pointer">
+          <span>+ 上傳新小熊</span>
+          <input type="file" accept="image/*" onchange="handleBearUpload(event)" class="hidden">
+        </label>
+      </div>
+      <div id="bear-grid" class="grid grid-cols-3 gap-2.5 max-h-60 overflow-y-auto"></div>
+      <div class="flex justify-end">
+        <button onclick="closeModal('modal-bear')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">完成換裝</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 7：書桌上的絲帶手工巧克力占卜禮盒 ==================== -->
+  <div id="modal-choco" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[#BFA9A6] pb-2">
+        <h3 class="text-base font-bold text-[#4A3533]">絲帶手工巧克力運勢占卜</h3>
+        <button onclick="closeModal('modal-choco')" class="font-bold text-lg text-[#987470]">✕</button>
+      </div>
+      <div class="bg-[#4A3533] p-3.5 rounded-2xl border-3 border-[#BFA9A6]">
+        <div id="choco-grid" class="grid grid-cols-3 gap-2.5"></div>
+      </div>
+      <div id="choco-fortune" class="bg-[#FFF9F8] border-2 border-dashed border-[#BFA9A6] rounded-xl p-3 text-center text-xs font-bold text-[#6D4E4B]">
+        挑一顆手工可可，占卜今天的靈感與夢境運勢
+      </div>
+      <div class="flex justify-between">
+        <button onclick="refillChocos()" class="px-action bg-[#FEF2F1] font-bold px-3.5 py-1.5 text-xs">一鍵補滿</button>
+        <button onclick="closeModal('modal-choco')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-4 py-1.5 text-xs">蓋上盒蓋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 8：左牆單一雕花大相框自訂畫作 ==================== -->
+  <div id="modal-frames" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[#BFA9A6] pb-2">
+        <h3 class="text-base font-bold text-[#4A3533]">左牆雕花大相框自訂插畫</h3>
+        <button onclick="closeModal('modal-frames')" class="font-bold text-lg text-[#987470]">✕</button>
+      </div>
+      <p class="text-xs text-[#987470]">上傳一張你的插畫或照片（自動維持原圖比例不扭曲），立即裱框掛上左牆！</p>
+      <div id="frames-upload-grid" class="flex justify-center"></div>
+      <div class="flex justify-end">
+        <button onclick="closeModal('modal-frames')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">完成並關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 嚴格 2:1 等角點陣網格系統 (10×10 網格)
+       ========================================================================== */
+    const STORAGE_KEY = 'pixel_iso_oc_room_mobile_v7';
+    const PIX_W = 270;
+    const PIX_H = 440;
+
+    const pCanvas = document.createElement('canvas');
+    pCanvas.width = PIX_W;
+    pCanvas.height = PIX_H;
+    const pCtx = pCanvas.getContext('2d');
+    pCtx.imageSmoothingEnabled = false;
+
+    const vCanvas = document.getElementById('viewport-canvas');
+    const vCtx = vCanvas.getContext('2d');
+
+    const ORIGIN_X = 135;
+    const ORIGIN_Y = 128;
+    const TILE_W = 12;
+    const TILE_H = 6;
+    const UNIT_Z = 22;
+    const WALL_GZ = 5.2;
+
+    function gToPx(gx, gy, gz = 0) {
+      return {
+        x: Math.round(ORIGIN_X + (gx - gy) * TILE_W),
+        y: Math.round(ORIGIN_Y + (gx + gy) * TILE_H - gz * UNIT_Z)
+      };
+    }
+
+    function pxToG(px, py, gz = 0) {
+      const adjY = py + gz * UNIT_Z - ORIGIN_Y;
+      const dx = (px - ORIGIN_X) / TILE_W;
+      const dy = adjY / TILE_H;
+      return {
+        gx: (dx + dy) * 0.5,
+        gy: (dy - dx) * 0.5
+      };
+    }
+
+    const PAL = {
+      bg: '#241615',
+      outline: '#4A3533',
+      mocha: '#6D4E4B',
+      milktea: '#987470',
+      roseBrown: '#BFA9A6',
+      roseLight: '#D8C2BF',
+      blush: '#EBC8C4',
+      cream: '#FEF2F1',
+      pureWhite: '#FFF9F8',
+      gold: '#F7D275',
+      goldDark: '#C99B42',
+      indigo: '#342F54',
+      indigoMid: '#5A4D7B',
+      sunsetPink: '#E59AA8',
+      potionPink: '#E68CB2',
+      skin: '#FCE5DC',
+      skinShadow: '#E8BFB4'
+    };
+
+    const DEFAULT_AVATAR = {
+      customSpriteUrl: '',
+      customSpriteScale: 1.0,
+      customSleepUrl: '',
+      customSleepScale: 1.0,
+      bangs: 'wispy',
+      hairstyle: 'lowtwins',
+      hairColor: '#7A5450',
+      gradientMode: 'gradient',
+      tipColor: '#F3B4C2',
+      outfit: 'nightgown',
+      outfitColor: '#987470',
+      eyeColor: '#6E4752',
+      holdBear: true
+    };
+
+    const DEFAULT_FURN = {
+      bookcase: { gx: 0, gy: 3, w: 1, d: 2, rot: 0, name: '古籍藏書櫃' },
+      desk:     { gx: 0, gy: 6, w: 2, d: 3, rot: 0, name: '粉棕木書桌' },
+      globe:    { gx: 5, gy: 0, w: 1, d: 1, rot: 0, name: '窗邊圓桌與渾天儀' },
+      bed:      { gx: 6, gy: 0, w: 3, d: 4, rot: 0, name: '荷葉邊夢幻公主床' }
+    };
+
+    const DEFAULT_DECOR = {
+      rug:      { gx: 4.8, gy: 5.5, r: 2.7, name: '花瓣蕾絲圓地毯' },
+      window:   { gx: 7.2, gz: 3.1, name: '右牆星河大窗戶' },
+      painting: { gy: 7.4, gz: 3.2, name: '左牆雕花大相框' }
+    };
+
+    const STICKER_CATALOG = [
+      { id: 's-bearcap',   type: 'pixel', key: 'bearcap',   label: '睡帽小熊' },
+      { id: 's-moon',      type: 'pixel', key: 'moon',      label: '彎月抱枕' },
+      { id: 's-sleephat',  type: 'pixel', key: 'sleephat',  label: '粉白睡帽' },
+      { id: 's-minilamp',  type: 'pixel', key: 'minilamp',  label: '奶油小檯燈' },
+      { id: 's-star',      type: 'pixel', key: 'star',      label: '星光抱枕' },
+      { id: 's-clock',     type: 'pixel', key: 'clock',     label: '粉紅鬧鐘' },
+      { id: 's-cookie',    type: 'pixel', key: 'cookie',    label: '巧克力餅乾' },
+      { id: 's-milk',      type: 'pixel', key: 'milk',      label: '熱牛奶杯' },
+      { id: 's-neacookie', type: 'pixel', key: 'neacookie', label: '那不勒斯餅' },
+      { id: 's-cone',      type: 'pixel', key: 'cone',      label: '草莓甜筒' },
+      { id: 's-heartchoc', type: 'pixel', key: 'heartchoc', label: '雙色心形可可' },
+      { id: 's-rollcake',  type: 'pixel', key: 'rollcake',  label: '草莓生乳捲' },
+      { id: 's-latte',     type: 'pixel', key: 'latte',     label: '愛心拉花咖啡' },
+      { id: 's-cupcake',   type: 'pixel', key: 'cupcake',   label: '奶油杯子蛋糕' },
+      { id: 's-lacebow',   type: 'pixel', key: 'lacebow',   label: '雙色蕾絲蝴蝶結' }
+    ];
+
+    const defaultState = {
+      avatar: { ...DEFAULT_AVATAR },
+      character: {
+        name: '可可亞',
+        title: 'Cocoa / 夢境古文解讀師',
+        skill: '上古星象與殘卷破譯',
+        likes: '棕色小熊、生巧克力、軟綿綿小床',
+        quote: '「抱著小熊在蕾絲被窩裡睡著的話，就能順著古文線索夢見另一個世界喔……」',
+        story: '最喜歡窩在煙燻粉棕與奶油草莓粉交織的小屋裡一邊吃生巧克力、一邊翻看線裝古書的少女。只要睡著就能穿越到不同的夢境世界，醒來後再把見聞記在桌上的筆記本裡。',
+        portraitUrl: ''
+      },
+      wallpaperType: 'argyle',
+      customWallpaperUrl: '',
+      skyMode: 0,
+      lampMode: 0,
+      selectedBearId: 'bear-classic',
+      customBears: [],
+      customBooks: [],
+      frameArts: ['', '', ''],
+      furniture: JSON.parse(JSON.stringify(DEFAULT_FURN)),
+      decorPos: JSON.parse(JSON.stringify(DEFAULT_DECOR)),
+      extraFurnitures: [
+        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 5, gy: 1.5 },
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 6, gy: 6 }
+      ],
+      placedStickers: [],
+      stickerLib: JSON.parse(JSON.stringify(STICKER_CATALOG)),
+      ancientNotes: [
+        {
+          id: 1,
+          source: '《星夜夢華錄・殘卷》',
+          orig: '「枕上蝶夢輕，星河渡雲津。古卷藏千界，一覺到蓬瀛。」',
+          trans: '頭枕著輕柔蝶夢入睡，意識便能橫渡星河；古老書卷裡藏著上千個世界，一覺醒來已身處夢幻之境。',
+          clue: '睡前抱著棕色小熊默念此句，可穩定開啟通往「雲海浮空古書閣」的通道。'
+        }
+      ],
+      dreamWorlds: [
+        {
+          id: 1,
+          name: '琉璃鐘樓與糖霜之城',
+          tag: '古典星象 × 永恆黃昏',
+          trigger: '午後陽光灑落蕾絲小床時打盹',
+          desc: '整座城市的鐘樓都像焦糖餅乾與粉紅琉璃般閃閃發光，指針逆時針轉動。在鐘樓底下破譯了驅動夢境時間的古文銘文。',
+          image: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160" shape-rendering="crispEdges"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#433863"/><stop offset="55%" stop-color="#B87D95"/><stop offset="100%" stop-color="#F7C6AD"/></linearGradient></defs><rect width="320" height="160" fill="url(#g1)"/><circle cx="245" cy="38" r="14" fill="#F7D275"/><rect x="40" y="75" width="36" height="85" fill="#6D4E4B"/><polygon points="36,75 58,45 80,75" fill="#E59AA8"/><circle cx="58" cy="95" r="10" fill="#FEF2F1" stroke="#4A3533" stroke-width="2"/><rect x="115" y="55" width="44" height="105" fill="#987470"/><polygon points="110,55 137,22 164,55" fill="#F7D275"/><circle cx="137" cy="80" r="13" fill="#FFF9F8" stroke="#4A3533" stroke-width="2"/><line x1="137" y1="80" x2="137" y2="71" stroke="#4A3533" stroke-width="2"/><line x1="137" y1="80" x2="144" y2="83" stroke="#4A3533" stroke-width="2"/><rect x="195" y="88" width="40" height="72" fill="#BFA9A6"/><polygon points="190,88 215,62 240,88" fill="#EBC8C4"/><rect x="0" y="142" width="320" height="18" fill="#4A3533"/></svg>')
+        },
+        {
+          id: 2,
+          name: '雲海浮空古書閣',
+          tag: '失落典籍 × 星河雲海',
+          trigger: '睡前抱著棕色小熊默念《星夜夢華錄》殘句',
+          desc: '漂浮在粉紫色晚霞雲海之上的無盡螺旋藏書塔，書頁會像蝴蝶般在空中飛舞。她在這裡找到了記載夢境星軌的黃金古卷！',
+          image: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160" shape-rendering="crispEdges"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#241638"/><stop offset="60%" stop-color="#6A568C"/><stop offset="100%" stop-color="#EBC8C4"/></linearGradient></defs><rect width="320" height="160" fill="url(#g2)"/><circle cx="65" cy="34" r="2" fill="#F7D275"/><circle cx="110" cy="24" r="2" fill="#FFF9F8"/><circle cx="260" cy="30" r="2" fill="#F7D275"/><ellipse cx="160" cy="118" rx="78" ry="18" fill="#FEF2F1"/><ellipse cx="160" cy="112" rx="64" ry="12" fill="#EBC8C4"/><rect x="132" y="46" width="56" height="64" fill="#987470" stroke="#4A3533" stroke-width="2"/><polygon points="124,46 160,18 196,46" fill="#6D4E4B" stroke="#4A3533" stroke-width="2"/><rect x="144" y="60" width="12" height="16" fill="#F7D275"/><rect x="164" y="60" width="12" height="16" fill="#F7D275"/><path d="M88,68 Q96,60 104,68 Q112,60 120,68" fill="none" stroke="#FFF9F8" stroke-width="2"/><path d="M206,54 Q214,46 222,54 Q230,46 238,54" fill="none" stroke="#F7D275" stroke-width="2"/></svg>')
+        }
+      ],
+      eatenChocos: []
+    };
+
+    let state = loadState();
+    let pendingWorldImg = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          const mergedFurn = JSON.parse(JSON.stringify(DEFAULT_FURN));
+          if (p.furniture) {
+            Object.keys(mergedFurn).forEach(k => {
+              if (p.furniture[k]) mergedFurn[k] = { ...mergedFurn[k], ...p.furniture[k] };
+            });
+          }
+          const customUploaded = Array.isArray(p.stickerLib)
+            ? p.stickerLib.filter(s => s.type !== 'pixel')
+            : [];
+          return {
+            ...defaultState,
+            ...p,
+            avatar: { ...DEFAULT_AVATAR, ...(p.avatar || {}) },
+            character: { ...defaultState.character, ...(p.character || {}) },
+            furniture: mergedFurn,
+            decorPos: { ...DEFAULT_DECOR, ...(p.decorPos || {}) },
+            extraFurnitures: Array.isArray(p.extraFurnitures) ? p.extraFurnitures : defaultState.extraFurnitures,
+            stickerLib: [...JSON.parse(JSON.stringify(STICKER_CATALOG)), ...customUploaded]
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 手機端若 localStorage 容量滿時，安全略過避免報錯中斷
+      }
+    }
+
+    // 手機圖片自動等比例壓縮工具（防止手機拍照上傳幾 MB 大圖導致記憶體與存檔崩潰，且嚴格維持原比例）
+    function readAndCompressImage(file, maxSide, cb) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          cb(c.toDataURL('image/png'));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const imgCache = {};
+    function getImg(url) {
+      if (!url) return null;
+      if (imgCache[url]) return imgCache[url].complete ? imgCache[url] : null;
+      const im = new Image();
+      im.src = url;
+      imgCache[url] = im;
+      return null;
+    }
+
+    // 嚴格保持原圖長寬比置中繪製（絕不壓扁或拉長）
+    function drawImageContain(ctx, im, cx, bottomY, maxW, maxH) {
+      const nw = im.naturalWidth || im.width || maxW;
+      const nh = im.naturalHeight || im.height || maxH;
+      const ratio = Math.min(maxW / nw, maxH / nh);
+      const dw = Math.max(1, Math.round(nw * ratio));
+      const dh = Math.max(1, Math.round(nh * ratio));
+      ctx.drawImage(im, Math.round(cx - dw * 0.5), Math.round(bottomY - dh), dw, dh);
+    }
+
+    /* ==========================================================================
+       2. 嚴格 2:1 等角像素繪圖原語
+       ========================================================================== */
+    function pxRect(x, y, w, h, col, c = pCtx) {
+      c.fillStyle = col;
+      c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function pxStepLine(x0, y0, x1, y1, col, c = pCtx) {
+      x0 = Math.round(x0); y0 = Math.round(y0);
+      x1 = Math.round(x1); y1 = Math.round(y1);
+      const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+      const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      while (true) {
+        pxRect(x0, y0, 1, 1, col, c);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    }
+
+    function pxIsoCuboid(gx, gy, gz, dx, dy, dz, colTop, colLeft, colRight, c = pCtx) {
+      const p001 = gToPx(gx,      gy,      gz + dz);
+      const p101 = gToPx(gx + dx, gy,      gz + dz);
+      const p111 = gToPx(gx + dx, gy + dy, gz + dz);
+      const p011 = gToPx(gx,      gy + dy, gz + dz);
+
+      const p100 = gToPx(gx + dx, gy,      gz);
+      const p110 = gToPx(gx + dx, gy + dy, gz);
+      const p010 = gToPx(gx,      gy + dy, gz);
+
+      c.save();
+      c.fillStyle = colTop;
+      c.beginPath();
+      c.moveTo(p001.x, p001.y); c.lineTo(p101.x, p101.y);
+      c.lineTo(p111.x, p111.y); c.lineTo(p011.x, p011.y);
+      c.closePath(); c.fill();
+
+      c.fillStyle = colLeft;
+      c.beginPath();
+      c.moveTo(p011.x, p011.y); c.lineTo(p111.x, p111.y);
+      c.lineTo(p110.x, p110.y); c.lineTo(p010.x, p010.y);
+      c.closePath(); c.fill();
+
+      c.fillStyle = colRight;
+      c.beginPath();
+      c.moveTo(p111.x, p111.y); c.lineTo(p101.x, p101.y);
+      c.lineTo(p100.x, p100.y); c.lineTo(p110.x, p110.y);
+      c.closePath(); c.fill();
+      c.restore();
+
+      pxStepLine(p001.x, p001.y, p101.x, p101.y, PAL.outline, c);
+      pxStepLine(p101.x, p101.y, p111.x, p111.y, PAL.outline, c);
+      pxStepLine(p111.x, p111.y, p011.x, p011.y, PAL.outline, c);
+      pxStepLine(p011.x, p011.y, p001.x, p001.y, PAL.outline, c);
+
+      pxStepLine(p010.x, p010.y, p110.x, p110.y, PAL.outline, c);
+      pxStepLine(p110.x, p110.y, p100.x, p100.y, PAL.outline, c);
+
+      pxRect(p011.x, p011.y, 1, p010.y - p011.y + 1, PAL.outline, c);
+      pxRect(p111.x, p111.y, 1, p110.y - p111.y + 1, PAL.outline, c);
+      pxRect(p101.x, p101.y, 1, p100.y - p101.y + 1, PAL.outline, c);
+    }
+
+    function pxIsoTileRect(gx, gy, gz, dx, dy, fillCol, strokeCol = null, c = pCtx) {
+      const p00 = gToPx(gx, gy, gz);
+      const p10 = gToPx(gx + dx, gy, gz);
+      const p11 = gToPx(gx + dx, gy + dy, gz);
+      const p01 = gToPx(gx, gy + dy, gz);
+      c.save();
+      c.fillStyle = fillCol;
+      c.beginPath();
+      c.moveTo(p00.x, p00.y); c.lineTo(p10.x, p10.y);
+      c.lineTo(p11.x, p11.y); c.lineTo(p01.x, p01.y);
+      c.closePath(); c.fill();
+      c.restore();
+      if (strokeCol) {
+        pxStepLine(p00.x, p00.y, p10.x, p10.y, strokeCol, c);
+        pxStepLine(p10.x, p10.y, p11.x, p11.y, strokeCol, c);
+        pxStepLine(p11.x, p11.y, p01.x, p01.y, strokeCol, c);
+        pxStepLine(p01.x, p01.y, p00.x, p00.y, strokeCol, c);
+      }
+    }
+
+    /* ==========================================================================
+       3. 建築外殼：壁紙系統、木地板、可移動花瓣蕾絲圓地毯、可移動大相框與動態星夜窗
+       ========================================================================== */
+    const skyThemes = [
+      { top: '#433863', mid: '#A87992', bot: '#F3BFA8', tint: null },
+      { top: '#1E1833', mid: '#342B54', bot: '#6A568C', tint: 'rgba(26, 18, 42, 0.24)' },
+      { top: '#8EC5FC', mid: '#CBE4FF', bot: '#FFF8F4', tint: 'rgba(255, 248, 232, 0.10)' }
+    ];
+    const lampThemes = [
+      { glow: 'rgba(255, 222, 138, 0.46)', tint: null },
+      { glow: 'rgba(255, 168, 194, 0.50)', tint: 'rgba(255, 175, 200, 0.12)' },
+      { glow: 'rgba(170, 190, 255, 0.20)', tint: 'rgba(30, 20, 44, 0.34)' }
+    ];
+
+    function renderPixelRoomShell() {
+      pxRect(0, 0, PIX_W, PIX_H, PAL.bg);
+
+      const p00 = gToPx(0, 0, 0);
+      const p10 = gToPx(10, 0, 0);
+      const p11 = gToPx(10, 10, 0);
+      const p01 = gToPx(0, 10, 0);
+
+      const t00 = gToPx(0, 0, WALL_GZ);
+      const t10 = gToPx(10, 0, WALL_GZ);
+      const t01 = gToPx(0, 10, WALL_GZ);
+      const wallPxH = p00.y - t00.y;
+
+      drawBackWallPanel(true,  t01.x, t01.y, t00.x, t00.y, wallPxH);
+      drawBackWallPanel(false, t00.x, t00.y, t10.x, t10.y, wallPxH);
+
+      for (let i = 0; i < 4; i++) {
+        pxRect(t01.x - 4 + i, t01.y - 2 + Math.floor(i * 0.5), 1, wallPxH + 8, i === 0 ? PAL.outline : PAL.milktea);
+        pxRect(t10.x + 1 + i, t10.y - Math.floor(i * 0.5), 1, wallPxH + 8, i === 3 ? PAL.outline : PAL.mocha);
+      }
+
+      // 粉棕木地板
+      for (let y = p00.y; y <= p11.y; y++) {
+        const dy = y - (p00.y + 10 * TILE_H);
+        const halfW = Math.round(10 * TILE_W * (1 - Math.abs(dy) / (10 * TILE_H)));
+        const xStart = ORIGIN_X - halfW;
+        const xEnd = ORIGIN_X + halfW;
+        for (let x = xStart; x <= xEnd; x++) {
+          const g = pxToG(x, y, 0);
+          const ix = Math.floor(g.gx * 1.4);
+          const iy = Math.floor(g.gy * 1.4);
+          const fx = (g.gx * 1.4) - ix;
+          const fy = (g.gy * 1.4) - iy;
+          let col = ((ix + iy) % 2 === 0) ? PAL.roseBrown : '#C9B2AF';
+          if (fx < 0.08 || fy < 0.08) col = PAL.milktea;
+          pxRect(x, y, 1, 1, col);
+        }
+      }
+
+      pxStepLine(p01.x, p01.y, p11.x, p11.y, PAL.outline);
+      pxStepLine(p11.x, p11.y, p10.x, p10.y, PAL.outline);
+      for (let h = 1; h <= 7; h++) {
+        pxStepLine(p01.x - 4, p01.y + h - 2, p11.x, p11.y + h, h === 7 ? PAL.outline : PAL.milktea);
+        pxStepLine(p11.x, p11.y + h, p10.x + 4, p10.y + h - 2, h === 7 ? PAL.outline : PAL.mocha);
+      }
+      pxRect(p11.x, p11.y, 1, 8, PAL.outline);
+
+      // 中央花瓣蕾絲圓地毯（支援方格佈置移動）
+      const rug = state.decorPos.rug || DEFAULT_DECOR.rug;
+      drawSmoothLaceRug(rug.gx, rug.gy, rug.r || 2.7, isFurnMode && selFurnKey === 'rug');
+
+      // 10×10 網格線
+      if (isFurnMode) {
+        for (let i = 0; i <= 10; i++) {
+          const a1 = gToPx(i, 0, 0), a2 = gToPx(i, 10, 0);
+          const b1 = gToPx(0, i, 0), b2 = gToPx(10, i, 0);
+          pxStepLine(a1.x, a1.y, a2.x, a2.y, 'rgba(74, 53, 51, 0.35)');
+          pxStepLine(b1.x, b1.y, b2.x, b2.y, 'rgba(74, 53, 51, 0.35)');
+        }
+      }
+
+      // 左後牆單一雕花大相框（可移動 + 完整顯示上傳圖片）
+      drawWallPaintings();
+
+      // 右後牆動態星河大窗戶（可移動 + 動態星辰流星與雲朵）
+      drawWallWindow();
+    }
+
+    function drawBackWallPanel(isLeft, x0, y0, x1, y1, wallPxH) {
+      const wp = state.wallpaperType || 'argyle';
+      const dadoPx = Math.round(2.1 * UNIT_Z);
+      const customIm = wp === 'custom' && state.customWallpaperUrl ? getImg(state.customWallpaperUrl) : null;
+
+      for (let x = x0; x <= x1; x++) {
+        const t = (x - x0) / Math.max(1, x1 - x0);
+        const topY = Math.round(y0 + (y1 - y0) * t);
+        const botY = topY + wallPxH;
+        const dadoY = botY - dadoPx;
+
+        pxRect(x, topY - 1, 1, 1, PAL.outline);
+
+        for (let py = topY; py < botY; py++) {
+          const dy = py - topY;
+          let col = PAL.roseLight;
+
+          if (py >= dadoY) {
+            col = (x % 6 === 0) ? PAL.milktea : PAL.roseBrown;
+            if (py === dadoY) col = PAL.outline;
+          } else {
+            if (wp === 'argyle') {
+              const d1 = Math.floor((x + dy) / 14);
+              const d2 = Math.floor((x - dy + 240) / 14);
+              col = ((d1 + d2) % 2 === 0) ? PAL.cream : '#E4CECB';
+            } else if (wp === 'lace-ribbon') {
+              col = (Math.floor(x / 8) % 2 === 0) ? PAL.pureWhite : PAL.blush;
+            } else if (wp === 'cocoa-plaid') {
+              const gx = Math.floor(x / 10) % 2 === 0;
+              const gy = Math.floor(dy / 10) % 2 === 0;
+              col = (gx && gy) ? PAL.milktea : ((gx || gy) ? PAL.roseBrown : PAL.cream);
+            } else if (wp === 'starry') {
+              col = ((x * 7 + dy * 13) % 47 === 0) ? PAL.gold : PAL.mocha;
+            } else if (wp === 'vanilla') {
+              col = PAL.pureWhite;
+            }
+          }
+          pxRect(x, py, 1, 1, col);
+        }
+
+        const w1 = Math.abs((x % 6) - 2.5);
+        const d1 = w1 < 1.2 ? 4 : (w1 < 2.2 ? 3 : 2);
+        pxRect(x, topY, 1, d1, PAL.pureWhite);
+        pxRect(x, topY + d1, 1, 1, PAL.outline);
+      }
+
+      if (customIm) {
+        pCtx.save();
+        pCtx.beginPath();
+        pCtx.moveTo(x0, y0);
+        pCtx.lineTo(x1, y1);
+        pCtx.lineTo(x1, y1 + wallPxH - dadoPx);
+        pCtx.lineTo(x0, y0 + wallPxH - dadoPx);
+        pCtx.closePath();
+        pCtx.clip();
+        pCtx.drawImage(customIm, x0, Math.min(y0, y1), x1 - x0, Math.abs(y1 - y0) + wallPxH - dadoPx);
+        pCtx.restore();
+      }
+    }
+
+    function drawSmoothLaceRug(cgx, cgy, rTiles, isSelected = false) {
+      const cp = gToPx(cgx, cgy, 0);
+      const rx = Math.round(rTiles * TILE_W);
+      const ry = Math.round(rTiles * TILE_H);
+      for (let dy = -ry - 3; dy <= ry + 3; dy++) {
+        for (let dx = -rx - 4; dx <= rx + 4; dx++) {
+          const ang = Math.atan2(dy / ry, dx / rx);
+          const scallop = Math.abs(Math.sin(ang * 18)) * 0.065;
+          const dist = Math.hypot(dx / rx, dy / ry);
+          if (dist <= 1.0 + scallop) {
+            let col = PAL.pureWhite;
+            if (dist > 0.94 + scallop) col = isSelected ? PAL.gold : PAL.outline;
+            else if (dist > 0.84) col = PAL.blush;
+            pxRect(cp.x + dx, cp.y + dy, 1, 1, col);
+          }
+        }
+      }
+    }
+
+    // 左牆單一大雕花相框（可移動 + 正向等角投影清晰顯示上傳插畫）
+    function drawWallPaintings() {
+      const pt = state.decorPos.painting || DEFAULT_DECOR.painting;
+      const gyCenter = Math.max(2.0, Math.min(8.6, pt.gy));
+      const gzCenter = Math.max(2.3, Math.min(3.8, pt.gz));
+      const gy0 = gyCenter - 1.15, gy1 = gyCenter + 1.15;
+      const gz0 = gzCenter - 0.85, gz1 = gzCenter + 0.85;
+
+      const pTL = gToPx(0.05, gy1, gz1);
+      const pTR = gToPx(0.05, gy0, gz1);
+      const pBL = gToPx(0.05, gy1, gz0);
+      const w = pTR.x - pTL.x;
+      const h = pBL.y - pTL.y;
+      const isSel = isFurnMode && selFurnKey === 'painting';
+
+      for (let dx = 0; dx <= w; dx++) {
+        const sy = Math.round(pTL.y - dx * 0.5);
+        const sx = pTL.x + dx;
+        for (let dy = 0; dy <= h; dy++) {
+          let col = PAL.indigo;
+          if (dx === 0 || dx === w || dy === 0 || dy === h) col = isSel ? PAL.gold : PAL.outline;
+          else if (dx === 1 || dx === w - 1 || dy === 1 || dy === h - 1) col = PAL.goldDark;
+          else if (dx === 2 || dx === w - 2 || dy === 2 || dy === h - 2) col = PAL.pureWhite;
+          else {
+            col = dy > h * 0.65 ? PAL.sunsetPink : PAL.indigoMid;
+            if ((dx * 7 + dy * 11) % 37 === 0 && dy < h * 0.65) col = PAL.gold;
+          }
+          pxRect(sx, sy + dy, 1, 1, col);
+        }
+      }
+
+      const artUrl = (state.frameArts && state.frameArts[0]) || '';
+      if (artUrl) {
+        const im = getImg(artUrl);
+        if (im) {
+          pCtx.save();
+          pCtx.setTransform(1, -0.5, 0, 1, pTL.x + 3, pTL.y + 1.5);
+          const iw = Math.max(1, w - 6);
+          const ih = Math.max(1, h - 6);
+          pCtx.beginPath();
+          pCtx.rect(0, 0, iw, ih);
+          pCtx.clip();
+          const nw = im.naturalWidth || im.width || iw;
+          const nh = im.naturalHeight || im.height || ih;
+          const sc = Math.max(iw / nw, ih / nh);
+          const dw = nw * sc, dh = nh * sc;
+          pCtx.drawImage(im, (iw - dw) * 0.5, (ih - dh) * 0.5, dw, dh);
+          pCtx.restore();
+        }
+      }
+    }
+
+    // 右牆動態星河大窗戶（支援移動 + 閃爍星辰、劃過流星、晨光飄雲）
+    function drawWallWindow() {
+      const sky = skyThemes[state.skyMode || 0];
+      const winPos = state.decorPos.window || DEFAULT_DECOR.window;
+      const gxCenter = Math.max(2.2, Math.min(7.8, winPos.gx));
+      const gzCenter = Math.max(2.6, Math.min(3.4, winPos.gz));
+      const pTL = gToPx(gxCenter - 1.6, 0.05, gzCenter + 1.3);
+      const pTR = gToPx(gxCenter + 1.6, 0.05, gzCenter + 1.3);
+      const pBL = gToPx(gxCenter - 1.6, 0.05, gzCenter - 1.3);
+      const w = pTR.x - pTL.x;
+      const h = pBL.y - pTL.y;
+      const isSel = isFurnMode && selFurnKey === 'window';
+
+      const shootCycle = animTick % 140;
+      const shootX = Math.round(w * 0.85 - shootCycle * 0.55);
+      const shootY = Math.round(h * 0.14 + shootCycle * 0.32);
+
+      for (let dx = 0; dx <= w; dx++) {
+        const sy = Math.round(pTL.y + dx * 0.5);
+        for (let dy = 0; dy <= h; dy++) {
+          let col = sky.mid;
+          if (dy < h * 0.38) col = sky.top;
+          else if (dy > h * 0.68) col = sky.bot;
+
+          if (state.skyMode === 2) {
+            const c1x = ((animTick * 0.08) % (w + 16)) - 8;
+            const c2x = (((animTick * 0.05) + 18) % (w + 16)) - 8;
+            if ((Math.hypot((dx - c1x) / 5.5, (dy - h * 0.28) / 2.2) <= 1.0) ||
+                (Math.hypot((dx - c2x) / 4.5, (dy - h * 0.45) / 1.9) <= 1.0)) {
+              col = PAL.pureWhite;
+            }
+          } else {
+            const starHash = (dx * 11 + dy * 17) % 53;
+            if (starHash === 0 && dy < h * 0.62) {
+              const twinkle = ((animTick + dx * 7) % 36) < 24;
+              col = twinkle ? PAL.gold : PAL.pureWhite;
+            }
+            if (shootCycle < 42 && dy < h * 0.62) {
+              if (Math.abs(dx - shootX) <= 1 && Math.abs(dy - shootY) <= 1) col = PAL.pureWhite;
+              else if (dx === shootX + 2 && dy === shootY - 1) col = PAL.gold;
+            }
+          }
+
+          if (Math.abs(dx - w / 2) <= 1 || Math.abs(dy - h / 2) <= 1) col = PAL.pureWhite;
+          if (dx <= 1 || dx >= w - 1 || dy <= 1 || dy >= h - 1) col = PAL.cream;
+          if (dx === 0 || dx === w || dy === 0 || dy === h) col = isSel ? PAL.gold : PAL.outline;
+          pxRect(pTL.x + dx, sy + dy, 1, 1, col);
+        }
+      }
+
+      const rodL = { x: pTL.x - 4, y: pTL.y - 4 };
+      const rodR = { x: pTR.x + 4, y: pTR.y - 4 };
+      pxStepLine(rodL.x, rodL.y, rodR.x, rodR.y, PAL.outline);
+      pxStepLine(rodL.x, rodL.y - 1, rodR.x, rodR.y - 1, PAL.roseBrown);
+      pxRect(rodL.x - 1, rodL.y - 2, 2, 3, PAL.gold);
+      pxRect(rodR.x, rodR.y - 2, 2, 3, PAL.gold);
+
+      for (let dy = 0; dy <= h + 5; dy++) {
+        const pinch = Math.abs(dy - h * 0.55) < 4 ? -3 : (dy > h * 0.62 ? 2 : 0);
+        const lw = Math.max(4, 9 + pinch);
+        for (let dx = -2; dx < lw; dx++) {
+          const col = (dx === -2 || dx === lw - 1 || dy === h + 5) ? PAL.outline : ((dx % 3 === 0) ? PAL.blush : PAL.pureWhite);
+          pxRect(pTL.x + dx, pTL.y - 2 + Math.round(dx * 0.5) + dy, 1, 1, col);
+        }
+        const rw = Math.max(4, 9 + pinch);
+        for (let dx = -rw + 1; dx <= 2; dx++) {
+          const col = (dx === -rw + 1 || dx === 2 || dy === h + 5) ? PAL.outline : ((Math.abs(dx) % 3 === 0) ? PAL.blush : PAL.pureWhite);
+          pxRect(pTR.x + dx, pTR.y - 2 + Math.round(dx * 0.5) + dy, 1, 1, col);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       4. 高精細等角傢俱渲染（立體高光書脊古籍櫃、書桌三熱區、床頭櫃、公主床抱小熊睡）
+       ========================================================================== */
+    function drawBookcase(f) {
+      const { gx, gy } = f;
+      const w = 1.0, d = 2.0, h = 4.1;
+      pxIsoCuboid(gx, gy, 0, w, d, h, PAL.roseBrown, PAL.roseLight, PAL.mocha);
+
+      const tL0 = gToPx(gx, gy + d, h + 0.04);
+      const tR0 = gToPx(gx + w, gy + d, h + 0.04);
+      const tR1 = gToPx(gx + w, gy, h + 0.04);
+      pxStepLine(tL0.x, tL0.y, tR0.x, tR0.y, PAL.pureWhite);
+      pxStepLine(tR0.x, tR0.y, tR1.x, tR1.y, PAL.cream);
+
+      const shelfSets = [
+        [
+          { col: '#6D4E4B', hi: '#987470', h: 11, w: 3, band: true },
+          { col: '#C98A95', hi: '#EBC8C4', h: 10, w: 2, band: false },
+          { col: '#4A3A59', hi: '#7B6694', h: 12, w: 3, band: true },
+          { col: '#D4A359', hi: '#F7D275', h: 9,  w: 2, band: false },
+          { col: '#8C625E', hi: '#BFA9A6', h: 11, w: 3, band: true },
+          { col: '#5E4543', hi: '#8A6763', h: 10, w: 2, band: false, lean: true }
+        ],
+        [
+          { col: '#987470', hi: '#D8C2BF', h: 11, w: 3, band: true },
+          { col: '#5C4644', hi: '#8C6E6B', h: 10, w: 2, band: false },
+          { col: '#B57B84', hi: '#EBC8C4', h: 12, w: 3, band: true },
+          { col: '#4D3D63', hi: '#7D6A99', h: 10, w: 2, band: true },
+          { col: '#7A5B58', hi: '#A8827E', h: 9,  w: 2, band: false }
+        ],
+        [
+          { col: '#4A3533', hi: '#7A5B58', h: 12, w: 3, band: true },
+          { col: '#C99B42', hi: '#F7D275', h: 10, w: 2, band: false },
+          { col: '#8A6763', hi: '#BFA9A6', h: 11, w: 3, band: true },
+          { col: '#6D4E4B', hi: '#987470', h: 10, w: 2, band: false },
+          { col: '#B87A82', hi: '#EBC8C4', h: 11, w: 3, band: true, lean: true }
+        ],
+        [
+          { col: '#594240', hi: '#8A6763', h: 11, w: 3, band: true },
+          { col: '#7D5C58', hi: '#A6837E', h: 10, w: 2, band: false },
+          { col: '#A6837E', hi: '#D8C2BF', h: 12, w: 3, band: true },
+          { col: '#6E4F4C', hi: '#987470', h: 9,  w: 2, band: false },
+          { col: '#4A3533', hi: '#7A5B58', h: 11, w: 3, band: true }
+        ]
+      ];
+
+      for (let s = 0; s < 4; s++) {
+        const zBot = 0.34 + s * 0.91;
+        const zTop = zBot + 0.70;
+        const pBL = gToPx(gx + w, gy + d - 0.13, zBot);
+        const pBR = gToPx(gx + w, gy + 0.13,     zBot);
+        const pTL = gToPx(gx + w, gy + d - 0.13, zTop);
+        const pTR = gToPx(gx + w, gy + 0.13,     zTop);
+
+        pCtx.save();
+        pCtx.fillStyle = '#2B1B1A';
+        pCtx.beginPath();
+        pCtx.moveTo(pBL.x, pBL.y); pCtx.lineTo(pBR.x, pBR.y);
+        pCtx.lineTo(pTR.x, pTR.y); pCtx.lineTo(pTL.x, pTL.y);
+        pCtx.closePath(); pCtx.fill();
+        pCtx.restore();
+
+        pxStepLine(pBL.x, pBL.y + 1, pBR.x, pBR.y + 1, PAL.roseLight);
+        pxStepLine(pBL.x, pBL.y + 2, pBR.x, pBR.y + 2, PAL.outline);
+
+        const books = shelfSets[s];
+        let curX = pBL.x + 1;
+        for (let i = 0; i < books.length; i++) {
+          const bk = books[i];
+          if (curX + bk.w >= pBR.x - 3) break;
+          const baseY = Math.round(pBL.y - (curX - pBL.x) * 0.5);
+
+          if (bk.lean) {
+            for (let row = 0; row < bk.h; row++) {
+              const slant = Math.floor(row * 0.25);
+              pxRect(curX + slant, baseY - row, bk.w, 1, row === bk.h - 1 ? PAL.pureWhite : bk.col);
+            }
+          } else {
+            for (let dx = 0; dx < bk.w; dx++) {
+              const colX = curX + dx;
+              const colBaseY = baseY - Math.floor(dx * 0.5);
+              const isEdge = dx === 0;
+              pxRect(colX, colBaseY - bk.h, 1, bk.h, isEdge ? bk.hi : bk.col);
+              pxRect(colX, colBaseY - bk.h - 1, 1, 1, PAL.pureWhite);
+              if (bk.band) {
+                pxRect(colX, colBaseY - bk.h + 2, 1, 1, PAL.gold);
+                pxRect(colX, colBaseY - 3, 1, 1, PAL.gold);
+              }
+            }
+          }
+          curX += bk.w + 1;
+        }
+
+        if (s === 1) {
+          const pxPot = pBR.x - 4;
+          const pyPot = pBR.y - 1;
+          pxRect(pxPot, pyPot - 5, 3, 4, PAL.potionPink);
+          pxRect(pxPot, pyPot - 4, 1, 2, PAL.pureWhite);
+          pxRect(pxPot + 1, pyPot - 7, 1, 2, PAL.cream);
+          pxRect(pxPot + 1, pyPot - 8, 1, 1, PAL.goldDark);
+        }
+
+        if (s === 2 && state.customBooks && state.customBooks.length > 0) {
+          state.customBooks.forEach((bk, idx) => {
+            const im = getImg(bk.url);
+            if (im) {
+              const cx = pBL.x + 2 + idx * 6;
+              const cy = Math.round(pBL.y - (cx - pBL.x) * 0.5) - 10;
+              pCtx.drawImage(im, cx, cy, 5, 8);
+            }
+          });
+        }
+      }
+    }
+
+    function drawDesk(f) {
+      const { gx, gy } = f;
+      const w = 1.6, d = 2.6, topZ = 1.45;
+
+      pxIsoCuboid(gx + 0.1,     gy + d - 0.35, 0, 0.25, 0.25, topZ - 0.15, PAL.milktea, PAL.roseBrown, PAL.mocha);
+      pxIsoCuboid(gx + w - 0.35, gy + d - 0.35, 0, 0.25, 0.25, topZ - 0.15, PAL.milktea, PAL.roseBrown, PAL.mocha);
+      pxIsoCuboid(gx + 0.1,     gy + 0.1,      0, 0.25, 0.25, topZ - 0.15, PAL.milktea, PAL.roseBrown, PAL.mocha);
+      pxIsoCuboid(gx + 0.12,    gy + 0.15,     0.15, w - 0.25, 0.85, topZ - 0.3, PAL.roseBrown, PAL.roseLight, PAL.mocha);
+
+      const dMid = gToPx(gx + w - 0.13, gy + 0.57, 0.5);
+      pxRect(dMid.x, dMid.y - 5, 2, 1, PAL.gold);
+      pxRect(dMid.x, dMid.y,     2, 1, PAL.gold);
+      pxRect(dMid.x, dMid.y + 5, 2, 1, PAL.gold);
+
+      pxIsoCuboid(gx, gy, topZ - 0.16, w, d, 0.16, PAL.roseLight, PAL.roseBrown, PAL.milktea);
+
+      // 1. 暖光小檯燈
+      const lp = gToPx(gx + 0.45, gy + 0.45, topZ);
+      const lTheme = lampThemes[state.lampMode || 0];
+      pCtx.save();
+      const grad = pCtx.createRadialGradient(lp.x, lp.y - 12, 1, lp.x, lp.y - 10, 26);
+      grad.addColorStop(0, lTheme.glow);
+      grad.addColorStop(1, 'rgba(255,222,138,0)');
+      pCtx.fillStyle = grad;
+      pCtx.fillRect(lp.x - 26, lp.y - 36, 52, 52);
+      pCtx.restore();
+
+      pxRect(lp.x - 2, lp.y - 2, 5, 2, PAL.goldDark);
+      pxRect(lp.x,     lp.y - 7, 1, 5, PAL.outline);
+      pxRect(lp.x - 3, lp.y - 12, 7, 5, state.lampMode === 2 ? PAL.milktea : PAL.gold);
+      pxRect(lp.x - 2, lp.y - 13, 5, 1, PAL.pureWhite);
+
+      // 2. 攤開的角色設定筆記本
+      pxIsoTileRect(gx + 0.44, gy + 1.10, topZ + 0.01, 0.72, 0.90, PAL.goldDark, PAL.outline);
+      pxIsoTileRect(gx + 0.48, gy + 1.14, topZ + 0.02, 0.64, 0.82, PAL.pureWhite, PAL.outline);
+      const bkMid0 = gToPx(gx + 0.48, gy + 1.55, topZ + 0.02);
+      const bkMid1 = gToPx(gx + 1.12, gy + 1.55, topZ + 0.02);
+      pxStepLine(bkMid0.x, bkMid0.y, bkMid1.x, bkMid1.y, PAL.milktea);
+      const ln1 = gToPx(gx + 0.64, gy + 1.26, topZ + 0.02);
+      const ln2 = gToPx(gx + 0.64, gy + 1.46, topZ + 0.02);
+      pxStepLine(ln1.x, ln1.y, ln2.x, ln2.y, PAL.roseBrown);
+      const ln3 = gToPx(gx + 0.84, gy + 1.64, topZ + 0.02);
+      const ln4 = gToPx(gx + 0.84, gy + 1.84, topZ + 0.02);
+      pxStepLine(ln3.x, ln3.y, ln4.x, ln4.y, PAL.roseBrown);
+
+      // 3. 熱可可杯
+      const cp = gToPx(gx + 1.15, gy + 0.55, topZ);
+      pxRect(cp.x - 2, cp.y - 4, 4, 4, PAL.pureWhite);
+      pxRect(cp.x - 1, cp.y - 4, 2, 1, PAL.mocha);
+      const steam = Math.floor(animTick / 18) % 2;
+      pxRect(cp.x - 1, cp.y - 7 - steam, 1, 2, PAL.pureWhite);
+
+      // 4. 絲帶手工巧克力占卜禮盒
+      const chGx = gx + 0.45, chGy = gy + 2.02;
+      pxIsoCuboid(chGx, chGy, topZ, 0.52, 0.44, 0.14, PAL.sunsetPink, PAL.mocha, PAL.outline);
+      const chTop = gToPx(chGx + 0.26, chGy + 0.22, topZ + 0.14);
+      pxRect(chTop.x - 1, chTop.y - 1, 3, 2, PAL.gold);
+      pxRect(chTop.x,     chTop.y - 2, 1, 3, PAL.pureWhite);
+    }
+
+    function drawGlobeTable(f) {
+      const { gx, gy } = f;
+      const cx = gx + 0.5, cy = gy + 0.5;
+      const pBase = gToPx(cx, cy, 0);
+      const pTop = gToPx(cx, cy, 1.15);
+
+      pxRect(pBase.x - 3, pBase.y - 2, 7, 2, PAL.milktea);
+      pxRect(pBase.x - 1, pTop.y, 3, pBase.y - pTop.y - 1, PAL.roseBrown);
+      pxRect(pBase.x - 1, pTop.y, 1, pBase.y - pTop.y - 1, PAL.outline);
+
+      for (let dy = -5; dy <= 5; dy++) {
+        for (let dx = -10; dx <= 10; dx++) {
+          const d = Math.hypot(dx / 10, dy / 5);
+          if (d <= 1.0) {
+            let col = PAL.cream;
+            if (d > 0.85) col = PAL.outline;
+            else if (d > 0.72) col = PAL.pureWhite;
+            pxRect(pTop.x + dx, pTop.y + dy, 1, 1, col);
+          }
+        }
+      }
+
+      const gc = { x: pTop.x, y: pTop.y - 9 };
+      pxRect(gc.x - 3, pTop.y - 2, 7, 2, PAL.goldDark);
+      pxRect(gc.x - 2, pTop.y - 3, 5, 1, PAL.gold);
+      pxRect(gc.x,     pTop.y - 4, 1, 2, PAL.goldDark);
+
+      for (let a = 0; a < 36; a++) {
+        const rad = (a / 36) * Math.PI * 2;
+        const rx = Math.round(gc.x + Math.cos(rad) * 6.5);
+        const ry = Math.round(gc.y + Math.sin(rad) * 6.5);
+        pxRect(rx, ry, 1, 1, (a % 3 === 0) ? PAL.gold : PAL.goldDark);
+      }
+
+      const phaseA = animTick * 0.055;
+      for (let i = 0; i < 24; i++) {
+        const t = (i / 24) * Math.PI * 2 + phaseA;
+        const ox = Math.cos(t) * 8.5;
+        const oy = Math.sin(t) * 3.2;
+        const rx = Math.round(gc.x + ox * 0.90 - oy * 0.44);
+        const ry = Math.round(gc.y + ox * 0.44 + oy * 0.90);
+        const isStar = (i % 6 === 0);
+        pxRect(rx, ry, isStar ? 2 : 1, 1, isStar ? PAL.pureWhite : PAL.gold);
+      }
+
+      const phaseB = -animTick * 0.042;
+      for (let i = 0; i < 20; i++) {
+        const t = (i / 20) * Math.PI * 2 + phaseB;
+        const ox = Math.cos(t) * 7.2;
+        const oy = Math.sin(t) * 2.8;
+        const rx = Math.round(gc.x + ox * 0.88 + oy * 0.47);
+        const ry = Math.round(gc.y - ox * 0.47 + oy * 0.88);
+        const isStar = (i % 5 === 0);
+        pxRect(rx, ry, 1, 1, isStar ? PAL.gold : PAL.sunsetPink);
+      }
+
+      const pulse = Math.floor(animTick / 16) % 2;
+      pxRect(gc.x, gc.y, 1, 1, pulse ? PAL.pureWhite : PAL.gold);
+    }
+
+    function drawBed(f) {
+      const { gx, gy } = f;
+      const w = 2.7, d = 3.9, matZ = 0.95;
+
+      pxIsoCuboid(gx, gy, 0, w, 0.25, 1.65, PAL.roseLight, PAL.roseBrown, PAL.mocha);
+      const postL = gToPx(gx, gy + 0.12, 1.85);
+      const postR = gToPx(gx + w, gy + 0.12, 1.85);
+      pxRect(postL.x - 1, postL.y, 3, 4, PAL.milktea);
+      pxRect(postR.x - 1, postR.y, 3, 4, PAL.mocha);
+
+      pxIsoCuboid(gx, gy + 0.25, 0, w, d - 0.25, matZ - 0.22, PAL.cream, PAL.pureWhite, PAL.blush);
+      const rufflePts = [
+        gToPx(gx, gy + d, 0.25), gToPx(gx + w, gy + d, 0.25),
+        gToPx(gx + w, gy + d, 0.25), gToPx(gx + w, gy + 0.25, 0.25)
+      ];
+      for (let seg = 0; seg < 2; seg++) {
+        const a = rufflePts[seg * 2], b = rufflePts[seg * 2 + 1];
+        const steps = Math.max(1, Math.abs(b.x - a.x));
+        for (let i = 0; i <= steps; i++) {
+          const rx = Math.round(a.x + (b.x - a.x) * (i / steps));
+          const ry = Math.round(a.y + (b.y - a.y) * (i / steps));
+          const drop = (i % 4 < 2) ? 3 : 2;
+          pxRect(rx, ry, 1, drop, PAL.pureWhite);
+          pxRect(rx, ry + drop, 1, 1, PAL.outline);
+        }
+      }
+
+      pxIsoCuboid(gx + 0.06, gy + 0.28, matZ - 0.22, w - 0.12, d - 0.34, 0.24, PAL.pureWhite, PAL.cream, PAL.blush);
+      pxIsoCuboid(gx + 0.22, gy + 0.42, matZ + 0.02, 1.05, 0.72, 0.20, PAL.pureWhite, PAL.cream, PAL.blush);
+      pxIsoCuboid(gx + 1.42, gy + 0.42, matZ + 0.02, 1.05, 0.72, 0.20, PAL.cream, PAL.blush, PAL.roseLight);
+
+      pxIsoCuboid(gx + 0.04, gy + 1.25, matZ + 0.02, w - 0.08, d - 1.28, 0.24, PAL.roseBrown, PAL.roseLight, PAL.milktea);
+      pxIsoTileRect(gx + 0.04, gy + 1.25, matZ + 0.27, w - 0.08, 0.42, PAL.pureWhite, PAL.outline);
+      pxIsoTileRect(gx + 0.04, gy + 2.35, matZ + 0.27, w - 0.08, 0.45, PAL.sunsetPink, null);
+
+      if (!avatar.sleeping) {
+        const bp = gToPx(gx + 2.02, gy + 0.92, matZ + 0.22);
+        const customBear = state.customBears.find(b => b.id === state.selectedBearId);
+        if (customBear) {
+          const im = getImg(customBear.url);
+          if (im) drawImageContain(pCtx, im, bp.x, bp.y, 20, 20);
+        } else {
+          drawPixelBear(bp.x, bp.y, state.selectedBearId);
+        }
+      } else {
+        drawSleepingGirlOnBed(gx, gy, matZ);
+      }
+    }
+
+    // 參考圖右下角同款「低頭閉眼緊抱棕色小熊打盹」姿態（完整繪於床鋪最上層，不被棉被遮擋）
+    function drawSleepingGirlOnBed(bedGx, bedGy, matZ) {
+      const av = state.avatar;
+      const sitP = gToPx(bedGx + 1.15, bedGy + 1.22, matZ + 0.28);
+      const bob = Math.floor(animTick / 32) % 2;
+
+      if (av.customSleepUrl) {
+        const im = getImg(av.customSleepUrl);
+        if (im) {
+          const sc = av.customSleepScale || 1.0;
+          drawImageContain(pCtx, im, sitP.x, sitP.y + 8 - bob, Math.round(28 * sc), Math.round(30 * sc));
+        }
+      } else {
+        const hMain = av.hairColor || '#7A5450';
+        const hLight = shadeHex(hMain, 30);
+        const hTip = av.tipColor || '#F3B4C2';
+        const oMain = av.outfitColor || '#987470';
+        const cx = sitP.x;
+        const cy = sitP.y - 2 - bob;
+
+        // 1. 蓬鬆長髮披散在兩側
+        pxRect(cx - 11, cy - 11, 22, 16, PAL.outline);
+        pxRect(cx - 10, cy - 10, 20, 14, hMain);
+        pxRect(cx - 12, cy - 4, 4, 12, PAL.outline);
+        pxRect(cx - 11, cy - 3, 3, 10, av.gradientMode !== 'none' ? hTip : hMain);
+        pxRect(cx + 8,  cy - 4, 4, 12, PAL.outline);
+        pxRect(cx + 8,  cy - 3, 3, 10, av.gradientMode !== 'none' ? hTip : hMain);
+
+        // 2. 荷葉邊蓬蓬洋裝與坐姿小腳
+        pxRect(cx - 9, cy + 2, 18, 9, PAL.outline);
+        pxRect(cx - 8, cy + 3, 16, 7, oMain);
+        pxRect(cx - 9, cy + 8, 18, 2, PAL.pureWhite);
+        pxRect(cx - 6, cy + 10, 4, 2, PAL.outline);
+        pxRect(cx + 2, cy + 10, 4, 2, PAL.outline);
+
+        // 3. 低頭閉眼的可愛小臉
+        pxRect(cx - 6, cy - 7, 12, 9, PAL.outline);
+        pxRect(cx - 5, cy - 6, 10, 7, PAL.skin);
+        pxRect(cx - 6, cy - 8, 12, 3, hMain);
+        pxRect(cx - 4, cy - 9, 8, 1, hLight);
+        pxRect(cx - 4, cy - 2, 3, 1, PAL.outline);
+        pxRect(cx + 1, cy - 2, 3, 1, PAL.outline);
+        pxRect(cx - 5, cy - 1, 2, 1, '#F29EB0');
+        pxRect(cx + 3, cy - 1, 2, 1, '#F29EB0');
+
+        // 4. 雙手緊緊抱住懷裡戴黑緞帶的棕色小熊
+        pxRect(cx - 5, cy + 1, 10, 8, PAL.outline);
+        pxRect(cx - 4, cy + 2, 8, 6, '#8C5E4F');
+        pxRect(cx - 5, cy, 2, 2, '#8C5E4F');
+        pxRect(cx + 3, cy, 2, 2, '#8C5E4F');
+        pxRect(cx - 2, cy + 4, 4, 2, PAL.cream);
+        pxRect(cx - 1, cy + 6, 2, 1, PAL.outline);
+        pxRect(cx - 6, cy + 4, 2, 3, PAL.skin);
+        pxRect(cx + 4, cy + 4, 2, 3, PAL.skin);
+      }
+
+      // 5. 飄浮愛心與 zZ 粒子
+      const zFloat = Math.floor(animTick / 14) % 3;
+      const hx = sitP.x - 12;
+      const hy = sitP.y - 16 - zFloat * 2;
+      pxRect(hx, hy, 1, 1, PAL.sunsetPink);
+      pxRect(hx + 2, hy, 1, 1, PAL.sunsetPink);
+      pxRect(hx, hy + 1, 3, 1, PAL.sunsetPink);
+      pxRect(hx + 1, hy + 2, 1, 1, PAL.sunsetPink);
+
+      const zx = sitP.x + 11;
+      const zy = sitP.y - 18 - zFloat * 2;
+      pxRect(zx, zy, 3, 1, PAL.pureWhite);
+      pxRect(zx + 1, zy + 1, 1, 1, PAL.pureWhite);
+      pxRect(zx, zy + 2, 3, 1, PAL.pureWhite);
+    }
+
+    function drawPixelBear(cx, cy, bearId) {
+      const mainCol = bearId === 'bear-milk' ? '#C79B82' : '#7D5446';
+      const muzzleCol = bearId === 'bear-milk' ? '#FFF9F8' : '#E8C5B0';
+      const accCol = bearId === 'bear-bow' ? '#E57A93' : (bearId === 'bear-scarf' ? '#F7D275' : null);
+
+      pxRect(cx - 5, cy - 14, 3, 3, PAL.outline);
+      pxRect(cx + 3, cy - 14, 3, 3, PAL.outline);
+      pxRect(cx - 4, cy - 13, 2, 2, mainCol);
+      pxRect(cx + 3, cy - 13, 2, 2, mainCol);
+
+      pxRect(cx - 5, cy - 12, 11, 7, PAL.outline);
+      pxRect(cx - 4, cy - 11, 9, 5, mainCol);
+      pxRect(cx - 2, cy - 9, 5, 3, muzzleCol);
+      pxRect(cx,     cy - 9, 1, 1, PAL.outline);
+      pxRect(cx - 3, cy - 10, 1, 1, PAL.outline);
+      pxRect(cx + 3, cy - 10, 1, 1, PAL.outline);
+
+      pxRect(cx - 4, cy - 5, 9, 5, PAL.outline);
+      pxRect(cx - 3, cy - 5, 7, 4, mainCol);
+      pxRect(cx - 2, cy - 4, 5, 2, muzzleCol);
+      if (accCol) pxRect(cx - 3, cy - 5, 7, 1, accCol);
+    }
+
+    function drawExtraFurniture(ef) {
+      const { gx, gy, kind } = ef;
+      if (kind === 'nightstand') {
+        pxIsoCuboid(gx + 0.08, gy + 0.08, 0, 0.85, 0.85, 0.92, PAL.roseLight, PAL.roseBrown, PAL.mocha);
+        pxIsoCuboid(gx + 0.04, gy + 0.04, 0.92, 0.93, 0.93, 0.14, PAL.pureWhite, PAL.cream, PAL.blush);
+        const dP = gToPx(gx + 0.94, gy + 0.50, 0.56);
+        pxRect(dP.x, dP.y, 2, 1, PAL.gold);
+        const cP = gToPx(gx + 0.50, gy + 0.50, 1.08);
+        pxRect(cP.x - 1, cP.y - 3, 3, 3, PAL.sunsetPink);
+        pxRect(cP.x,     cP.y - 5, 1, 2, PAL.gold);
+      } else if (kind === 'sofa' || kind === 'beanbag') {
+        const w = 1.65, d = 2.25;
+        pxIsoCuboid(gx + 0.08, gy + 0.08, 0, w - 0.16, d - 0.16, 0.16, PAL.milktea, PAL.mocha, PAL.outline);
+        pxIsoCuboid(gx + 0.08, gy + 0.02, 0.16, w - 0.12, 0.28, 0.50, PAL.pureWhite, PAL.cream, PAL.blush);
+        pxIsoCuboid(gx + 0.06, gy + 0.26, 0.16, 0.36, d - 0.52, 0.88, PAL.pureWhite, PAL.cream, PAL.blush);
+        [0.72, 1.12, 1.52].forEach(offY => {
+          const tp = gToPx(gx + 0.42, gy + offY, 0.78);
+          pxRect(tp.x - 1, tp.y, 3, 1, PAL.roseBrown);
+          pxRect(tp.x, tp.y - 1, 1, 3, PAL.roseBrown);
+        });
+        pxIsoCuboid(gx + 0.40, gy + 0.26, 0.16, w - 0.52, d - 0.52, 0.28, PAL.pureWhite, PAL.cream, PAL.blush);
+        const mid0 = gToPx(gx + 0.40, gy + d * 0.5, 0.45);
+        const mid1 = gToPx(gx + w - 0.12, gy + d * 0.5, 0.45);
+        pxStepLine(mid0.x, mid0.y, mid1.x, mid1.y, PAL.roseLight);
+        const fA = gToPx(gx + w - 0.12, gy + d - 0.28, 0.40);
+        const fB = gToPx(gx + w - 0.12, gy + 0.28,     0.40);
+        const span = Math.max(1, fB.x - fA.x);
+        for (let i = 0; i <= span; i++) {
+          const lx = fA.x + i;
+          const ly = Math.round(fA.y - i * 0.5);
+          const drop = (i % 4 < 2) ? 3 : 2;
+          pxRect(lx, ly, 1, drop, PAL.pureWhite);
+          pxRect(lx, ly + drop, 1, 1, PAL.milktea);
+        }
+        pxIsoCuboid(gx + 0.08, gy + d - 0.30, 0.16, w - 0.12, 0.28, 0.50, PAL.pureWhite, PAL.cream, PAL.blush);
+        const armFront = gToPx(gx + w - 0.04, gy + d - 0.16, 0.42);
+        pxRect(armFront.x - 2, armFront.y - 1, 3, 3, PAL.roseBrown);
+        pxRect(armFront.x - 1, armFront.y,     1, 1, PAL.sunsetPink);
+      } else if (kind === 'teatable') {
+        const cp = gToPx(gx + 0.6, gy + 0.6, 0);
+        const tp = gToPx(gx + 0.6, gy + 0.6, 0.72);
+        pxRect(cp.x - 3, cp.y - 2, 7, 2, PAL.milktea);
+        pxRect(cp.x - 1, tp.y, 3, cp.y - tp.y - 1, PAL.roseBrown);
+        for (let dy = -6; dy <= 6; dy++) {
+          for (let dx = -12; dx <= 12; dx++) {
+            const dist = Math.hypot(dx / 12, dy / 6);
+            if (dist <= 1.0) {
+              pxRect(tp.x + dx, tp.y + dy, 1, 1, dist > 0.84 ? PAL.outline : (dist > 0.7 ? PAL.pureWhite : PAL.cream));
+            }
+          }
+        }
+        pxRect(tp.x - 2, tp.y - 3, 5, 3, PAL.pureWhite);
+        pxRect(tp.x - 2, tp.y - 2, 5, 1, PAL.sunsetPink);
+        pxRect(tp.x,     tp.y - 4, 1, 1, '#D9536F');
+      } else if (kind === 'candle') {
+        const p = gToPx(gx + 0.5, gy + 0.5, 0);
+        pxRect(p.x - 3, p.y - 2, 7, 2, PAL.goldDark);
+        pxRect(p.x - 1, p.y - 9, 3, 7, PAL.gold);
+        pxRect(p.x - 4, p.y - 11, 9, 2, PAL.goldDark);
+        pxRect(p.x - 4, p.y - 14, 2, 3, PAL.pureWhite);
+        pxRect(p.x,     p.y - 15, 1, 4, PAL.pureWhite);
+        pxRect(p.x + 3, p.y - 14, 2, 3, PAL.pureWhite);
+        const fl = Math.floor(animTick / 12) % 2;
+        pxRect(p.x - 4, p.y - 16 - fl, 1, 2, PAL.gold);
+        pxRect(p.x,     p.y - 17 + fl, 1, 2, '#FF9E6D');
+        pxRect(p.x + 3, p.y - 16 - fl, 1, 2, PAL.gold);
+      } else if (kind === 'plant') {
+        pxIsoCuboid(gx + 0.25, gy + 0.25, 0, 0.55, 0.55, 0.45, PAL.milktea, PAL.roseBrown, PAL.mocha);
+        const p = gToPx(gx + 0.52, gy + 0.52, 0.45);
+        pxRect(p.x - 4, p.y - 6, 9, 6, '#7A9E7E');
+        pxRect(p.x - 2, p.y - 9, 5, 3, '#97B89B');
+        pxRect(p.x - 3, p.y - 5, 2, 2, '#E57A93');
+        pxRect(p.x + 2, p.y - 7, 2, 2, '#E57A93');
+      } else if (kind === 'bookstack') {
+        pxIsoCuboid(gx + 0.15, gy + 0.15, 0,    0.72, 0.58, 0.16, PAL.mocha, PAL.cream, PAL.outline);
+        pxIsoCuboid(gx + 0.18, gy + 0.18, 0.16, 0.66, 0.54, 0.15, PAL.sunsetPink, PAL.pureWhite, PAL.mocha);
+        pxIsoCuboid(gx + 0.22, gy + 0.22, 0.31, 0.58, 0.48, 0.14, PAL.milktea, PAL.cream, PAL.outline);
+      }
+    }
+
+    /* ==========================================================================
+       5. 36×54 日系點陣小人渲染器（原比例自繪上傳 + 挑染漸變 + 走動/坐沙發）
+       ========================================================================== */
+    function shadeHex(hex, amt) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amt));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + amt));
+      const b = Math.min(255, Math.max(0, (num & 0xff) + amt));
+      return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    function drawPixelGirlSprite(ctx, cx, footY, av, tick = 0, walkPhase = 0, isSitting = false) {
+      if (av.customSpriteUrl) {
+        const im = getImg(av.customSpriteUrl);
+        if (im) {
+          const sc = av.customSpriteScale || 1.0;
+          const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 2 : (Math.floor(tick / 28) % 2);
+          drawImageContain(ctx, im, cx, footY - bob + (isSitting ? 4 : 0), Math.round(42 * sc), Math.round(54 * sc));
+          return;
+        }
+      }
+
+      const hMain = av.hairColor || '#7A5450';
+      const hDark = shadeHex(hMain, -28);
+      const hLight = shadeHex(hMain, 30);
+      const hTip = av.tipColor || '#F3B4C2';
+      const oMain = av.outfitColor || '#987470';
+      const oDark = shadeHex(oMain, -26);
+      const eyeCol = av.eyeColor || '#6E4752';
+      const eyeLight = shadeHex(eyeCol, 45);
+
+      const ox = Math.round(cx - 18);
+      const oy = Math.round(footY - 52 - (walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 2 : (Math.floor(tick / 28) % 2)) + (isSitting ? 4 : 0));
+      const p = (x, y, w, h, col) => pxRect(ox + x, oy + y, w, h, col, ctx);
+      const blink = (tick % 160) > 153;
+      const sway = walkPhase !== 0 ? Math.round(Math.sin(walkPhase)) : (Math.floor(tick / 40) % 2);
+
+      if (av.hairstyle === 'lowtwins' || av.hairstyle === 'twintails') {
+        const tieY = av.hairstyle === 'twintails' ? 11 : 17;
+        p(6, 10, 4, tieY - 8, PAL.outline);
+        p(7, 11, 3, tieY - 9, hMain);
+        p(26, 10, 4, tieY - 8, PAL.outline);
+        p(26, 11, 3, tieY - 9, hMain);
+        const tailSway = sway > 0 ? 1 : 0;
+        p(4 - tailSway, tieY, 5, 22, PAL.outline);
+        p(5 - tailSway, tieY + 1, 3, 20, hMain);
+        p(27 + tailSway, tieY, 5, 22, PAL.outline);
+        p(28 + tailSway, tieY + 1, 3, 20, hMain);
+        if (av.gradientMode !== 'none') {
+          p(5 - tailSway, tieY + 14, 3, 7, hTip);
+          p(28 + tailSway, tieY + 14, 3, 7, hTip);
+        }
+        p(5, tieY, 4, 2, PAL.pureWhite);
+        p(27, tieY, 4, 2, PAL.pureWhite);
+      } else if (av.hairstyle === 'longwave') {
+        p(6, 10, 24, 34, PAL.outline);
+        p(7, 11, 22, 32, hMain);
+        if (av.gradientMode !== 'none') p(7, 34, 22, 9, hTip);
+      } else {
+        p(7, 10, 22, 20, PAL.outline);
+        p(8, 11, 20, 18, hMain);
+        if (av.gradientMode !== 'none') p(8, 24, 20, 5, hTip);
+      }
+
+      const stepL = walkPhase !== 0 ? Math.round(Math.sin(walkPhase) * 2) : 0;
+      const stepR = -stepL;
+      if (isSitting) {
+        p(12, 43, 4, 4, PAL.skin);
+        p(20, 43, 4, 4, PAL.skin);
+        p(11, 46, 5, 3, PAL.outline); p(12, 47, 3, 1, PAL.pureWhite);
+        p(20, 46, 5, 3, PAL.outline); p(21, 47, 3, 1, PAL.pureWhite);
+      } else {
+        p(13, 42 + stepL, 4, 8, PAL.skin);
+        p(19, 42 + stepR, 4, 8, PAL.skin);
+        p(12, 48 + stepL, 5, 3, PAL.outline); p(13, 49 + stepL, 3, 1, PAL.pureWhite);
+        p(19, 48 + stepR, 5, 3, PAL.outline); p(20, 49 + stepR, 3, 1, PAL.pureWhite);
+      }
+
+      p(10, 29, 16, 14, PAL.outline);
+      p(11, 30, 14, 12, oMain);
+      p(12, 31, 12, 10, oDark);
+      p(9, 29, 18, 3, PAL.pureWhite);
+      p(13, 28, 10, 2, PAL.skin);
+
+      if (av.outfit === 'nightgown') {
+        p(10, 31, 3, 7, PAL.pureWhite);
+        p(23, 31, 3, 7, PAL.pureWhite);
+        p(10, 41, 16, 2, PAL.pureWhite);
+      } else if (av.outfit === 'apron') {
+        p(13, 31, 10, 11, PAL.pureWhite);
+        p(16, 31, 4, 2, '#E57A93');
+      } else {
+        p(9, 36, 18, 6, oMain);
+        p(9, 41, 18, 2, PAL.pureWhite);
+      }
+
+      p(9, 11, 18, 17, PAL.outline);
+      p(10, 12, 16, 15, PAL.skin);
+      p(10, 25, 16, 2, PAL.skinShadow);
+
+      if (!blink) {
+        p(11, 19, 5, 5, PAL.outline);
+        p(12, 20, 3, 4, eyeCol);
+        p(12, 22, 3, 2, eyeLight);
+        p(12, 20, 1, 1, PAL.pureWhite);
+        p(11, 19, 5, 1, PAL.outline);
+
+        p(20, 19, 5, 5, PAL.outline);
+        p(21, 20, 3, 4, eyeCol);
+        p(21, 22, 3, 2, eyeLight);
+        p(21, 20, 1, 1, PAL.pureWhite);
+        p(20, 19, 5, 1, PAL.outline);
+      } else {
+        p(11, 22, 5, 1, PAL.outline);
+        p(20, 22, 5, 1, PAL.outline);
+      }
+
+      p(10, 24, 2, 1, '#F29EB0');
+      p(24, 24, 2, 1, '#F29EB0');
+      p(17, 25, 2, 1, PAL.milktea);
+
+      p(8, 6, 20, 9, PAL.outline);
+      p(9, 7, 18, 8, hMain);
+      p(11, 10, 14, 1, hLight);
+
+      if (av.bangs === 'wispy') {
+        p(9, 14, 4, 7, hMain); p(13, 14, 3, 4, hMain);
+        p(17, 14, 2, 5, hDark); p(20, 14, 3, 4, hMain);
+        p(23, 14, 4, 7, hMain);
+      } else if (av.bangs === 'hime') {
+        p(9, 14, 3, 13, hMain); p(12, 14, 12, 4, hMain); p(24, 14, 3, 13, hMain);
+      } else {
+        p(10, 14, 16, 4, hMain);
+      }
+
+      if (av.gradientMode === 'streaks') {
+        p(10, 14, 2, 12, hTip);
+        p(24, 14, 2, 12, hTip);
+      }
+
+      if (av.holdBear) {
+        p(14, 32, 8, 8, PAL.outline);
+        p(15, 33, 6, 6, '#8C5E4F');
+        p(14, 31, 2, 2, '#8C5E4F');
+        p(20, 31, 2, 2, '#8C5E4F');
+        p(17, 35, 2, 2, PAL.cream);
+        p(12, 35, 3, 2, PAL.skin);
+        p(21, 35, 3, 2, PAL.skin);
+      }
+    }
+
+    function renderAvatarPreview() {
+      const c = document.getElementById('avatar-preview-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.save();
+      ctx.scale(3, 3);
+      drawPixelGirlSprite(ctx, 24, 58, state.avatar, animTick, 0, false);
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       6. 參考圖一＆圖三：15 款高精細手繪點陣小物貼紙渲染器
+       ========================================================================== */
+    function drawPixelBadgeSprite(ctx, key, cx, cy, sc = 1) {
+      ctx.save();
+      ctx.translate(Math.round(cx), Math.round(cy));
+      ctx.scale(sc, sc);
+      const p = (x, y, w, h, col) => pxRect(x, y, w, h, col, ctx);
+
+      if (key === 'bearcap') {
+        p(-6, -5, 12, 10, PAL.outline); p(-5, -4, 10, 8, '#8C5E4F');
+        p(-5, -3, 1, 6, '#B88474');
+        p(-6, -7, 3, 2, PAL.outline); p(3, -7, 3, 2, PAL.outline);
+        p(-5, -9, 9, 4, '#F29EB0'); p(4, -8, 3, 3, PAL.pureWhite);
+        p(-3, 0, 6, 3, PAL.cream); p(-3, -2, 1, 1, PAL.outline); p(2, -2, 1, 1, PAL.outline);
+      } else if (key === 'moon') {
+        p(-4, -7, 7, 14, PAL.outline); p(-3, -6, 6, 12, PAL.gold);
+        p(-3, -6, 2, 10, PAL.pureWhite); p(0, -4, 3, 8, PAL.cream);
+      } else if (key === 'sleephat') {
+        p(-6, -1, 12, 5, PAL.outline); p(-5, 0, 10, 3, PAL.pureWhite);
+        p(-4, -5, 8, 4, PAL.outline); p(-3, -4, 6, 3, '#F29EB0');
+        p(2, -7, 4, 3, '#F29EB0'); p(5, -6, 3, 3, PAL.pureWhite);
+      } else if (key === 'minilamp') {
+        p(-5, -6, 10, 6, PAL.outline); p(-4, -5, 8, 4, PAL.gold);
+        p(-3, -5, 2, 3, PAL.pureWhite);
+        p(-2, 0, 4, 4, PAL.outline); p(-1, 0, 2, 4, PAL.roseBrown);
+        p(-4, 4, 8, 2, PAL.outline);
+      } else if (key === 'star') {
+        p(-2, -7, 4, 14, PAL.outline); p(-7, -2, 14, 4, PAL.outline);
+        p(-5, -5, 10, 10, PAL.outline);
+        p(-1, -6, 2, 12, PAL.gold); p(-6, -1, 12, 2, PAL.gold);
+        p(-4, -4, 8, 8, PAL.gold); p(-3, -4, 3, 3, PAL.pureWhite);
+      } else if (key === 'clock') {
+        p(-5, -5, 10, 10, PAL.outline); p(-4, -4, 8, 8, '#F29EB0');
+        p(-3, -3, 6, 6, PAL.pureWhite); p(0, -2, 1, 3, PAL.outline); p(0, 0, 2, 1, PAL.outline);
+        p(-6, -6, 3, 2, PAL.gold); p(3, -6, 3, 2, PAL.gold);
+      } else if (key === 'cookie') {
+        p(-5, -5, 10, 10, PAL.outline); p(-4, -4, 8, 8, '#C99B6B');
+        p(-4, -4, 8, 1, '#E5BC8E');
+        p(-2, -2, 2, 2, PAL.outline); p(1, -3, 2, 2, PAL.outline); p(-1, 1, 2, 2, PAL.outline);
+      } else if (key === 'milk') {
+        p(-4, -6, 8, 12, PAL.outline); p(-3, -5, 6, 10, PAL.pureWhite);
+        p(-3, -5, 6, 2, '#D8E6F2'); p(-2, -3, 1, 7, '#E8F2FA');
+      } else if (key === 'neacookie') {
+        p(-6, -6, 12, 12, PAL.outline); p(-5, -5, 10, 10, '#D4A373');
+        p(-3, -3, 6, 6, '#F29EB0'); p(-2, -2, 4, 4, PAL.pureWhite);
+      } else if (key === 'cone') {
+        p(-4, -7, 8, 6, PAL.outline); p(-3, -6, 6, 4, '#F29EB0');
+        p(-3, -6, 2, 2, PAL.pureWhite);
+        p(-3, -1, 6, 3, '#D4A373'); p(-2, 2, 4, 3, '#C99B6B'); p(-1, 5, 2, 2, PAL.outline);
+      } else if (key === 'heartchoc') {
+        p(-6, -5, 5, 6, PAL.outline); p(1, -5, 5, 6, PAL.outline);
+        p(-5, -4, 10, 6, PAL.outline); p(-3, 2, 6, 3, PAL.outline); p(-1, 5, 2, 2, PAL.outline);
+        p(-5, -4, 5, 6, '#F29EB0'); p(0, -4, 5, 6, '#6D4E4B');
+        p(-3, 2, 3, 2, '#F29EB0'); p(0, 2, 3, 2, '#6D4E4B');
+      } else if (key === 'rollcake') {
+        p(-6, -5, 12, 10, PAL.outline); p(-5, -4, 10, 8, '#F29EB0');
+        p(-4, -3, 8, 6, PAL.pureWhite); p(-2, -1, 4, 2, '#D96B84');
+      } else if (key === 'latte') {
+        p(-5, -4, 9, 9, PAL.outline); p(-4, -3, 7, 7, '#F29EB0');
+        p(4, -2, 2, 4, PAL.outline);
+        p(-3, -3, 5, 2, '#987470'); p(-1, -3, 1, 1, PAL.pureWhite);
+      } else if (key === 'cupcake') {
+        p(-5, -1, 10, 6, PAL.outline); p(-4, 0, 8, 4, '#987470');
+        p(-6, -5, 12, 5, PAL.outline); p(-5, -4, 10, 3, PAL.pureWhite);
+        p(-1, -6, 2, 2, '#D9536F');
+      } else if (key === 'lacebow') {
+        p(-7, -4, 6, 8, PAL.outline); p(-6, -3, 5, 6, '#F29EB0');
+        p(1, -4, 6, 8, PAL.outline); p(1, -3, 5, 6, '#F29EB0');
+        p(-6, 2, 5, 1, PAL.pureWhite); p(1, 2, 5, 1, PAL.pureWhite);
+        p(-2, -3, 4, 6, '#6D4E4B');
+      }
+      ctx.restore();
+    }
+
+    function createBadgePreviewUrl(key) {
+      const c = document.createElement('canvas');
+      c.width = 36; c.height = 36;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      drawPixelBadgeSprite(ctx, key, 18, 18, 2);
+      return c.toDataURL();
+    }
+
+    /* ==========================================================================
+       7. 主渲染迴圈（快速移動 + 10 秒自動待機 + 全室光影）
+       ========================================================================== */
+    let animTick = 0;
+    let lastInteractTick = 0;
+    let nextAutoIdleTick = 600;
+
+    const avatar = {
+      gx: 4.5, gy: 5.5,
+      targetGx: 4.5, targetGy: 5.5,
+      walking: false, walkPhase: 0,
+      walkFrames: 0,
+      sleeping: false,
+      sittingSofa: false,
+      onArrive: null
+    };
+
+    const view = { scale: 2.2, offsetX: 0, offsetY: 0 };
+    let isFurnMode = false;
+    let isStickerMode = false;
+    let selFurnKey = null;
+    let selStickerUid = null;
+
+    function fitViewToScreen() {
+      const sw = window.innerWidth;
+      const sh = window.innerHeight;
+      vCanvas.width = sw;
+      vCanvas.height = sh;
+      view.scale = Math.max(1.35, Math.min(sw / 260, sh / 330));
+      view.offsetX = Math.round((sw - PIX_W * view.scale) * 0.5);
+      view.offsetY = Math.round((sh - PIX_H * view.scale) * 0.5 - 10);
+    }
+
+    function resetView() { fitViewToScreen(); }
+    function zoomView(delta) {
+      const cx = vCanvas.width * 0.5;
+      const cy = vCanvas.height * 0.5;
+      const prev = view.scale;
+      view.scale = Math.max(1.1, Math.min(5.2, view.scale + delta));
+      const ratio = view.scale / prev;
+      view.offsetX = Math.round(cx - (cx - view.offsetX) * ratio);
+      view.offsetY = Math.round(cy - (cy - view.offsetY) * ratio);
+    }
+
+    function markUserActivity() {
+      lastInteractTick = animTick;
+      nextAutoIdleTick = animTick + 600;
+    }
+
+    function runIdleRoutine() {
+      if (isFurnMode || isStickerMode) return;
+      if (document.querySelector('.fixed.inset-0:not(.hidden)')) return;
+
+      const spots = [];
+      const rug = state.decorPos.rug || DEFAULT_DECOR.rug;
+      spots.push({ gx: rug.gx, gy: rug.gy, action: 'stand' });
+
+      const sofa = state.extraFurnitures.find(x => x.kind === 'sofa' || x.kind === 'beanbag');
+      if (sofa) spots.push({ gx: sofa.gx + 0.85, gy: sofa.gy + 1.1, action: 'sofa' });
+
+      const desk = state.furniture.desk;
+      spots.push({ gx: Math.min(8.5, desk.gx + 2.2), gy: desk.gy + 1.2, action: 'stand' });
+
+      const bed = state.furniture.bed;
+      spots.push({ gx: Math.max(1.2, bed.gx - 0.5), gy: bed.gy + 1.8, action: 'sleep' });
+
+      const pick = spots[Math.floor(Math.random() * spots.length)];
+      avatar.sleeping = false;
+      avatar.sittingSofa = false;
+      walkAvatarTo(pick.gx, pick.gy, () => {
+        if (pick.action === 'sofa') avatar.sittingSofa = true;
+        else if (pick.action === 'sleep') avatar.sleeping = true;
+      });
+    }
+
+    function renderLoop() {
+      animTick++;
+
+      if (animTick >= nextAutoIdleTick && !avatar.walking) {
+        nextAutoIdleTick = animTick + 600;
+        runIdleRoutine();
+      }
+
+      if (avatar.walking) {
+        avatar.walkFrames++;
+        const dx = avatar.targetGx - avatar.gx;
+        const dy = avatar.targetGy - avatar.gy;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= 0.25 || avatar.walkFrames > 75) {
+          avatar.gx = avatar.targetGx;
+          avatar.gy = avatar.targetGy;
+          avatar.walking = false;
+          avatar.walkPhase = 0;
+          avatar.walkFrames = 0;
+          if (typeof avatar.onArrive === 'function') {
+            const cb = avatar.onArrive;
+            avatar.onArrive = null;
+            cb();
+          }
+        } else {
+          avatar.gx += (dx / dist) * 0.24;
+          avatar.gy += (dy / dist) * 0.24;
+          avatar.walkPhase += 0.45;
+        }
+      }
+
+      renderPixelRoomShell();
+
+      // 方格佈置模式選取高亮框
+      if (isFurnMode && selFurnKey) {
+        if (selFurnKey === 'rug') {
+          const r = state.decorPos.rug || DEFAULT_DECOR.rug;
+          pxIsoTileRect(r.gx - 1.5, r.gy - 1.5, 0.01, 3, 3, 'rgba(247,210,117,0.28)', PAL.gold);
+        } else if (selFurnKey.startsWith('extra:')) {
+          const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
+          if (ef) {
+            const w = ef.kind === 'sofa' ? 2 : 1;
+            const d = ef.kind === 'sofa' ? 2 : 1;
+            pxIsoTileRect(ef.gx, ef.gy, 0.01, w, d, 'rgba(247,210,117,0.35)', PAL.gold);
+          }
+        } else if (state.furniture[selFurnKey]) {
+          const f = state.furniture[selFurnKey];
+          const w = f.rot ? f.d : f.w;
+          const d = f.rot ? f.w : f.d;
+          pxIsoTileRect(f.gx, f.gy, 0.01, w, d, 'rgba(247,210,117,0.35)', PAL.gold);
+        }
+      }
+
+      // 等角深度排序（使用中心點深度，確保角色站在書桌前方時完整顯示在桌子前面）
+      const drawables = [];
+      const fMap = state.furniture;
+
+      drawables.push({ depth: fMap.bookcase.gx + fMap.bookcase.gy + 1.5, fn: () => drawBookcase(fMap.bookcase) });
+      drawables.push({ depth: fMap.desk.gx + fMap.desk.gy + 2.1, fn: () => drawDesk(fMap.desk) });
+      drawables.push({ depth: fMap.globe.gx + fMap.globe.gy + 1.0, fn: () => drawGlobeTable(fMap.globe) });
+      drawables.push({ depth: fMap.bed.gx + fMap.bed.gy + 3.3, fn: () => drawBed(fMap.bed) });
+
+      state.extraFurnitures.forEach(ef => {
+        const extraDepth = ef.kind === 'sofa' ? 1.9 : 1.0;
+        drawables.push({ depth: ef.gx + ef.gy + extraDepth, fn: () => drawExtraFurniture(ef) });
+      });
+
+      state.placedStickers.forEach(st => {
+        drawables.push({
+          depth: st.gx + st.gy + 0.1,
+          fn: () => {
+            const sp = gToPx(st.gx, st.gy, 0);
+            if (st.type === 'pixel') {
+              drawPixelBadgeSprite(pCtx, st.key, sp.x, sp.y - 4, st.scale || 1);
+            } else {
+              const im = getImg(st.url);
+              if (im) {
+                const sz = Math.round(20 * (st.scale || 1));
+                pCtx.save();
+                pCtx.translate(sp.x, sp.y - sz * 0.5);
+                if (st.flip) pCtx.scale(-1, 1);
+                drawImageContain(pCtx, im, 0, sz * 0.5, sz, sz);
+                pCtx.restore();
+              }
+            }
+          }
+        });
+      });
+
+      if (!avatar.sleeping) {
+        drawables.push({
+          depth: avatar.gx + avatar.gy + 0.35,
+          fn: () => {
+            const ap = gToPx(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.35 : 0);
+            drawPixelGirlSprite(pCtx, ap.x, ap.y, state.avatar, animTick, avatar.walkPhase, avatar.sittingSofa);
+          }
+        });
+      }
+
+      drawables.sort((a, b) => a.depth - b.depth);
+      drawables.forEach(d => d.fn());
+
+      const sTint = skyThemes[state.skyMode || 0].tint;
+      if (sTint) { pCtx.fillStyle = sTint; pCtx.fillRect(0, 0, PIX_W, PIX_H); }
+      const lTint = lampThemes[state.lampMode || 0].tint;
+      if (lTint) { pCtx.fillStyle = lTint; pCtx.fillRect(0, 0, PIX_W, PIX_H); }
+
+      vCtx.imageSmoothingEnabled = false;
+      vCtx.fillStyle = PAL.bg;
+      vCtx.fillRect(0, 0, vCanvas.width, vCanvas.height);
+      vCtx.drawImage(
+        pCanvas,
+        0, 0, PIX_W, PIX_H,
+        view.offsetX, view.offsetY,
+        Math.round(PIX_W * view.scale),
+        Math.round(PIX_H * view.scale)
+      );
+
+      if (!document.getElementById('modal-avatar').classList.contains('hidden')) {
+        renderAvatarPreview();
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    /* ==========================================================================
+       8. 手機觸控與滑鼠互動（全物件選取移動 + 雙指縮放 + 獨立熱區）
+       ========================================================================== */
+    function clientToPix(clientX, clientY) {
+      const rect = vCanvas.getBoundingClientRect();
+      return {
+        px: (clientX - rect.left - view.offsetX) / view.scale,
+        py: (clientY - rect.top - view.offsetY) / view.scale
+      };
+    }
+
+    function hitTestPixelScene(px, py) {
+      const ap = avatar.sleeping
+        ? gToPx(state.furniture.bed.gx + 1.15, state.furniture.bed.gy + 1.22, 1.25)
+        : gToPx(avatar.gx, avatar.gy, 0);
+      if (Math.abs(px - ap.x) <= 15 && py >= ap.y - 46 && py <= ap.y + 6) {
+        return { kind: 'girl' };
+      }
+
+      const bed = state.furniture.bed;
+      if (!avatar.sleeping) {
+        const bp = gToPx(bed.gx + 2.02, bed.gy + 0.92, 1.17);
+        if (Math.hypot(px - bp.x, py - (bp.y - 8)) <= 13) {
+          return { kind: 'bear' };
+        }
+      }
+
+      const desk = state.furniture.desk;
+      const topZ = 1.45;
+      const chP = gToPx(desk.gx + 0.71, desk.gy + 2.24, topZ + 0.07);
+      if (Math.hypot(px - chP.x, py - chP.y) <= 12) return { kind: 'choco' };
+
+      const lp = gToPx(desk.gx + 0.45, desk.gy + 0.45, topZ);
+      if (Math.hypot(px - lp.x, py - (lp.y - 8)) <= 12) return { kind: 'lamp' };
+
+      const nbP = gToPx(desk.gx + 0.80, desk.gy + 1.55, topZ + 0.02);
+      if (Math.hypot(px - nbP.x, py - nbP.y) <= 13) return { kind: 'notebook' };
+
+      for (let i = state.extraFurnitures.length - 1; i >= 0; i--) {
+        const ef = state.extraFurnitures[i];
+        const span = ef.kind === 'sofa' ? 1.0 : 0.5;
+        const ep = gToPx(ef.gx + span, ef.gy + span, 0.35);
+        const hitR = ef.kind === 'sofa' ? 18 : 13;
+        if (Math.hypot(px - ep.x, py - ep.y) <= hitR) {
+          return { kind: 'extra', uid: ef.uid, efKind: ef.kind };
+        }
+      }
+
+      const g0 = pxToG(px, py, 0.4);
+      const gTop = pxToG(px, py, 2.2);
+
+      const bc = state.furniture.bookcase;
+      if ((g0.gx >= bc.gx - 0.2 && g0.gx <= bc.gx + 1.3 && g0.gy >= bc.gy - 0.2 && g0.gy <= bc.gy + 2.2) ||
+          (gTop.gx >= bc.gx - 0.2 && gTop.gx <= bc.gx + 1.3 && gTop.gy >= bc.gy - 0.2 && gTop.gy <= bc.gy + 2.2)) {
+        return { kind: 'bookcase' };
+      }
+
+      if (g0.gx >= desk.gx - 0.2 && g0.gx <= desk.gx + 1.8 && g0.gy >= desk.gy - 0.2 && g0.gy <= desk.gy + 2.8) {
+        return { kind: 'desk' };
+      }
+
+      const gl = state.furniture.globe;
+      const glP = gToPx(gl.gx + 0.5, gl.gy + 0.5, 1.35);
+      if (Math.hypot(px - glP.x, py - glP.y) <= 15) return { kind: 'globe' };
+
+      if (g0.gx >= bed.gx - 0.1 && g0.gx <= bed.gx + 2.9 && g0.gy >= bed.gy - 0.1 && g0.gy <= bed.gy + 4.1) {
+        return { kind: 'bed' };
+      }
+
+      const pt = state.decorPos.painting || DEFAULT_DECOR.painting;
+      const fZone = gToPx(0.05, pt.gy, pt.gz);
+      if (Math.hypot(px - fZone.x, py - fZone.y) <= 22) return { kind: 'painting' };
+
+      const winPos = state.decorPos.window || DEFAULT_DECOR.window;
+      const wZone = gToPx(winPos.gx, 0.05, winPos.gz);
+      if (Math.hypot(px - wZone.x, py - wZone.y) <= 26) return { kind: 'window' };
+
+      const gf = pxToG(px, py, 0);
+      const rug = state.decorPos.rug || DEFAULT_DECOR.rug;
+      if (isFurnMode && Math.hypot(gf.gx - rug.gx, gf.gy - rug.gy) <= (rug.r || 2.7)) {
+        return { kind: 'rug' };
+      }
+
+      if (gf.gx >= 0 && gf.gx <= 10 && gf.gy >= 0 && gf.gy <= 10) {
+        return { kind: 'floor', gx: gf.gx, gy: gf.gy };
+      }
+      return null;
+    }
+
+    let pointerDown = false;
+    let startClient = { x: 0, y: 0 };
+    let startOffset = { x: 0, y: 0 };
+    let movedDist = 0;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let dragSticker = null;
+    let dragDecor = null;
+
+    vCanvas.addEventListener('pointerdown', (e) => {
+      markUserActivity();
+      pointerDown = true;
+      startClient = { x: e.clientX, y: e.clientY };
+      startOffset = { x: view.offsetX, y: view.offsetY };
+      movedDist = 0;
+
+      const { px, py } = clientToPix(e.clientX, e.clientY);
+      if (isStickerMode) {
+        for (let i = state.placedStickers.length - 1; i >= 0; i--) {
+          const st = state.placedStickers[i];
+          const sp = gToPx(st.gx, st.gy, 0);
+          if (Math.hypot(px - sp.x, py - (sp.y - 6)) <= 16) {
+            dragSticker = st;
+            selStickerUid = st.uid;
+            updateStickerEditBar();
+            return;
+          }
+        }
+      }
+
+      if (isFurnMode && selFurnKey) {
+        const hit = hitTestPixelScene(px, py);
+        if (hit && (hit.kind === selFurnKey || (hit.kind === 'extra' && selFurnKey === 'extra:' + hit.uid))) {
+          dragDecor = selFurnKey;
+          return;
+        }
+      }
+    });
+
+    vCanvas.addEventListener('pointermove', (e) => {
+      const { px, py } = clientToPix(e.clientX, e.clientY);
+
+      if (dragSticker && pointerDown) {
+        const g = pxToG(px, py, 0);
+        dragSticker.gx = Math.max(0.4, Math.min(9.6, g.gx));
+        dragSticker.gy = Math.max(0.4, Math.min(9.6, g.gy));
+        movedDist = 99;
+        return;
+      }
+
+      if (dragDecor && pointerDown) {
+        movedDist = 99;
+        if (dragDecor === 'rug') {
+          const g = pxToG(px, py, 0);
+          state.decorPos.rug.gx = Math.max(2.5, Math.min(7.5, Math.round(g.gx * 2) / 2));
+          state.decorPos.rug.gy = Math.max(2.5, Math.min(7.5, Math.round(g.gy * 2) / 2));
+        } else if (dragDecor === 'window') {
+          const g = pxToG(px, py, state.decorPos.window.gz);
+          state.decorPos.window.gx = Math.max(2.2, Math.min(7.8, Math.round(g.gx * 2) / 2));
+        } else if (dragDecor === 'painting') {
+          const g = pxToG(px, py, state.decorPos.painting.gz);
+          state.decorPos.painting.gy = Math.max(2.0, Math.min(8.6, Math.round(g.gy * 2) / 2));
+        } else if (dragDecor.startsWith('extra:')) {
+          const ef = state.extraFurnitures.find(x => x.uid === dragDecor.slice(6));
+          if (ef) {
+            const g = pxToG(px, py, 0);
+            const maxG = ef.kind === 'sofa' ? 8 : 9;
+            ef.gx = Math.max(0, Math.min(maxG, Math.round(g.gx)));
+            ef.gy = Math.max(0, Math.min(maxG, Math.round(g.gy)));
+          }
+        } else if (state.furniture[dragDecor]) {
+          const f = state.furniture[dragDecor];
+          const g = pxToG(px, py, 0);
+          const w = f.rot ? f.d : f.w;
+          const d = f.rot ? f.w : f.d;
+          f.gx = Math.max(0, Math.min(10 - w, Math.round(g.gx)));
+          f.gy = Math.max(0, Math.min(10 - d, Math.round(g.gy)));
+        }
+        updateFurnSelBar();
+        return;
+      }
+
+      if (pointerDown) {
+        const dx = e.clientX - startClient.x;
+        const dy = e.clientY - startClient.y;
+        movedDist = Math.hypot(dx, dy);
+        if (movedDist > 5) {
+          view.offsetX = Math.round(startOffset.x + dx);
+          view.offsetY = Math.round(startOffset.y + dy);
+        }
+      }
+    });
+
+    vCanvas.addEventListener('pointerup', (e) => {
+      if (dragSticker || dragDecor) {
+        dragSticker = null;
+        dragDecor = null;
+        saveState();
+        pointerDown = false;
+        return;
+      }
+      if (pointerDown && movedDist <= 6) {
+        const { px, py } = clientToPix(e.clientX, e.clientY);
+        handleSceneTap(px, py);
+      }
+      pointerDown = false;
+    });
+
+    vCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomView(e.deltaY < 0 ? 0.25 : -0.25);
+    }, { passive: false });
+
+    vCanvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        pinchStartScale = view.scale;
+      }
+    }, { passive: true });
+
+    vCanvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        view.scale = Math.max(1.1, Math.min(5.2, pinchStartScale * (dist / pinchStartDist)));
+      }
+    }, { passive: true });
+
+    function walkAvatarTo(gx, gy, onArrive = null) {
+      avatar.sleeping = false;
+      avatar.sittingSofa = false;
+      avatar.targetGx = Math.max(1.2, Math.min(8.8, gx));
+      avatar.targetGy = Math.max(1.2, Math.min(8.8, gy));
+      avatar.walking = true;
+      avatar.walkFrames = 0;
+      avatar.onArrive = onArrive;
+    }
+
+    function handleSceneTap(px, py) {
+      markUserActivity();
+      const hit = hitTestPixelScene(px, py);
+      if (!hit) return;
+
+      if (isFurnMode) {
+        if (['bookcase', 'desk', 'globe', 'bed', 'rug', 'window', 'painting'].includes(hit.kind)) {
+          selectFurnItem(hit.kind);
+          return;
+        }
+        if (hit.kind === 'extra') {
+          selectFurnItem('extra:' + hit.uid);
+          return;
+        }
+        if (hit.kind === 'floor' && selFurnKey) {
+          moveSelFurnTo(Math.floor(hit.gx), Math.floor(hit.gy));
+          return;
+        }
+      }
+
+      if (isStickerMode && hit.kind === 'floor') {
+        if (selStickerUid) {
+          const st = state.placedStickers.find(x => x.uid === selStickerUid);
+          if (st) { st.gx = hit.gx; st.gy = hit.gy; saveState(); return; }
+        }
+        if (state.stickerLib.length > 0) {
+          placeStickerAt(state.stickerLib[0], hit.gx, hit.gy);
+          return;
+        }
+      }
+
+      if (hit.kind === 'girl') {
+        if (avatar.sleeping) avatar.sleeping = false;
+        else openModal('modal-avatar');
+      } else if (hit.kind === 'bear') {
+        openModal('modal-bear');
+      } else if (hit.kind === 'choco') {
+        const d = state.furniture.desk;
+        walkAvatarTo(Math.min(8.5, d.gx + 2.2), d.gy + 2.1, () => openModal('modal-choco'));
+      } else if (hit.kind === 'lamp') {
+        state.lampMode = ((state.lampMode || 0) + 1) % 3;
+        saveState();
+      } else if (hit.kind === 'notebook' || hit.kind === 'desk') {
+        const d = state.furniture.desk;
+        walkAvatarTo(Math.min(8.5, d.gx + 2.2), d.gy + 1.4, () => openModal('modal-character'));
+      } else if (hit.kind === 'bookcase') {
+        const bc = state.furniture.bookcase;
+        walkAvatarTo(Math.min(8.5, bc.gx + 1.8), bc.gy + 1.0, () => playBookOpenAnimation());
+      } else if (hit.kind === 'globe') {
+        const gl = state.furniture.globe;
+        walkAvatarTo(gl.gx + 0.5, Math.min(8.5, gl.gy + 1.9), () => openModal('modal-worlds'));
+      } else if (hit.kind === 'bed') {
+        if (avatar.sleeping) {
+          avatar.sleeping = false;
+        } else {
+          const b = state.furniture.bed;
+          walkAvatarTo(Math.max(1.2, b.gx - 0.5), b.gy + 1.8, () => {
+            avatar.sleeping = true;
+          });
+        }
+      } else if (hit.kind === 'extra') {
+        const ef = state.extraFurnitures.find(x => x.uid === hit.uid);
+        if (ef && (ef.kind === 'sofa' || ef.kind === 'beanbag')) {
+          walkAvatarTo(ef.gx + 0.85, ef.gy + 1.1, () => {
+            avatar.sittingSofa = true;
+          });
+        } else if (ef) {
+          walkAvatarTo(ef.gx + 0.5, ef.gy + 1.2);
+        }
+      } else if (hit.kind === 'painting') {
+        openModal('modal-frames');
+      } else if (hit.kind === 'window') {
+        state.skyMode = ((state.skyMode || 0) + 1) % 3;
+        saveState();
+      } else if (hit.kind === 'floor') {
+        walkAvatarTo(hit.gx, hit.gy);
+      }
+    }
+
+    function playBookOpenAnimation() {
+      const ov = document.getElementById('book-anim-overlay');
+      const box = document.getElementById('book-3d-box');
+      box.classList.remove('book-opened');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('book-opened')));
+      setTimeout(() => {
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+        openModal('modal-ancient');
+      }, 1150);
+    }
+
+    /* ==========================================================================
+       9. 方格化傢俱移動與新增系統（含地毯、窗戶、相框、床頭櫃）
+       ========================================================================== */
+    function toggleFurnDrawer() {
+      isFurnMode = !isFurnMode;
+      if (isFurnMode) {
+        isStickerMode = false;
+        document.getElementById('drawer-stickers').classList.add('hidden');
+        document.getElementById('btn-sticker-mode').classList.remove('is-on');
+      }
+      document.getElementById('drawer-furn').classList.toggle('hidden', !isFurnMode);
+      document.getElementById('btn-furn-mode').classList.toggle('is-on', isFurnMode);
+      if (!isFurnMode) selFurnKey = null;
+      updateFurnSelBar();
+    }
+
+    function selectFurnItem(key) {
+      selFurnKey = key;
+      updateFurnSelBar();
+    }
+
+    function updateFurnSelBar() {
+      const bar = document.getElementById('furn-sel-bar');
+      const delBtn = document.getElementById('btn-del-extra-furn');
+      const rotBtn = document.getElementById('btn-rot-furn');
+      if (!isFurnMode || !selFurnKey) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      delBtn.classList.add('hidden');
+      rotBtn.classList.remove('hidden');
+
+      if (selFurnKey === 'rug') {
+        const r = state.decorPos.rug || DEFAULT_DECOR.rug;
+        document.getElementById('furn-sel-name').textContent = r.name;
+        document.getElementById('furn-sel-coord').textContent = `中心座標：(${r.gx.toFixed(1)}, ${r.gy.toFixed(1)})`;
+        rotBtn.classList.add('hidden');
+      } else if (selFurnKey === 'window') {
+        const w = state.decorPos.window || DEFAULT_DECOR.window;
+        document.getElementById('furn-sel-name').textContent = w.name;
+        document.getElementById('furn-sel-coord').textContent = `右牆位置：${w.gx.toFixed(1)}`;
+        rotBtn.classList.add('hidden');
+      } else if (selFurnKey === 'painting') {
+        const pt = state.decorPos.painting || DEFAULT_DECOR.painting;
+        document.getElementById('furn-sel-name').textContent = pt.name;
+        document.getElementById('furn-sel-coord').textContent = `左牆位置：${pt.gy.toFixed(1)}`;
+        rotBtn.classList.add('hidden');
+      } else if (selFurnKey.startsWith('extra:')) {
+        const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
+        if (!ef) { bar.classList.add('hidden'); return; }
+        const names = { nightstand: '雕花床頭櫃', sofa: '奶油蕾絲雕花大沙發', teatable: '蕾絲圓茶几', candle: '可可香氛燭台', plant: '草莓小盆栽', bookstack: '精裝古籍書堆' };
+        document.getElementById('furn-sel-name').textContent = names[ef.kind] || '小屋傢俱';
+        document.getElementById('furn-sel-coord').textContent = `網格座標：(${ef.gx}, ${ef.gy})`;
+        delBtn.classList.remove('hidden');
+      } else {
+        const f = state.furniture[selFurnKey];
+        if (!f) { bar.classList.add('hidden'); return; }
+        document.getElementById('furn-sel-name').textContent = f.name;
+        document.getElementById('furn-sel-coord').textContent = `網格座標：(${f.gx}, ${f.gy})`;
+      }
+    }
+
+    function moveSelFurnTo(gx, gy) {
+      if (!selFurnKey) return;
+      if (selFurnKey === 'rug') {
+        state.decorPos.rug.gx = Math.max(2.5, Math.min(7.5, gx));
+        state.decorPos.rug.gy = Math.max(2.5, Math.min(7.5, gy));
+      } else if (selFurnKey === 'window') {
+        state.decorPos.window.gx = Math.max(2.2, Math.min(7.8, gx));
+      } else if (selFurnKey === 'painting') {
+        state.decorPos.painting.gy = Math.max(2.0, Math.min(8.6, gy));
+      } else if (selFurnKey.startsWith('extra:')) {
+        const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
+        if (ef) {
+          const maxG = ef.kind === 'sofa' ? 8 : 9;
+          ef.gx = Math.max(0, Math.min(maxG, gx));
+          ef.gy = Math.max(0, Math.min(maxG, gy));
+        }
+      } else {
+        const f = state.furniture[selFurnKey];
+        if (f) {
+          const w = f.rot ? f.d : f.w;
+          const d = f.rot ? f.w : f.d;
+          f.gx = Math.max(0, Math.min(10 - w, gx));
+          f.gy = Math.max(0, Math.min(10 - d, gy));
+        }
+      }
+      updateFurnSelBar();
+      saveState();
+    }
+
+    function nudgeSelFurn(dx, dy) {
+      if (!selFurnKey) return;
+      if (selFurnKey === 'rug') {
+        moveSelFurnTo(state.decorPos.rug.gx + dx * 0.5, state.decorPos.rug.gy + dy * 0.5);
+      } else if (selFurnKey === 'window') {
+        moveSelFurnTo(state.decorPos.window.gx + dx * 0.5, 0);
+      } else if (selFurnKey === 'painting') {
+        moveSelFurnTo(0, state.decorPos.painting.gy + dy * 0.5);
+      } else if (selFurnKey.startsWith('extra:')) {
+        const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
+        if (ef) moveSelFurnTo(ef.gx + dx, ef.gy + dy);
+      } else {
+        const f = state.furniture[selFurnKey];
+        if (f) moveSelFurnTo(f.gx + dx, f.gy + dy);
+      }
+    }
+
+    function rotateSelFurn() {
+      if (!selFurnKey) return;
+      if (!selFurnKey.startsWith('extra:') && state.furniture[selFurnKey]) {
+        const f = state.furniture[selFurnKey];
+        f.rot = f.rot ? 0 : 1;
+        const w = f.rot ? f.d : f.w;
+        const d = f.rot ? f.w : f.d;
+        f.gx = Math.max(0, Math.min(10 - w, f.gx));
+        f.gy = Math.max(0, Math.min(10 - d, f.gy));
+        updateFurnSelBar();
+        saveState();
+      }
+    }
+
+    function addExtraFurn(kind) {
+      const uid = 'ef-' + Date.now();
+      const gx = kind === 'sofa' ? 6 : 4;
+      const gy = kind === 'sofa' ? 6 : 4;
+      state.extraFurnitures.push({ uid, kind, gx, gy });
+      selectFurnItem('extra:' + uid);
+      saveState();
+    }
+
+    function delSelExtraFurn() {
+      if (!selFurnKey || !selFurnKey.startsWith('extra:')) return;
+      const uid = selFurnKey.slice(6);
+      state.extraFurnitures = state.extraFurnitures.filter(x => x.uid !== uid);
+      selFurnKey = null;
+      updateFurnSelBar();
+      saveState();
+    }
+
+    function resetAllFurn() {
+      state.furniture = JSON.parse(JSON.stringify(DEFAULT_FURN));
+      state.decorPos = JSON.parse(JSON.stringify(DEFAULT_DECOR));
+      state.extraFurnitures = [
+        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 5, gy: 1.5 },
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 6, gy: 6 }
+      ];
+      selFurnKey = null;
+      updateFurnSelBar();
+      saveState();
+    }
+
+    /* ==========================================================================
+       10. 手繪小物箱與其餘彈窗管理（全站零 Emoji）
+       ========================================================================== */
+    function openModal(id) {
+      markUserActivity();
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      if (id === 'modal-avatar') renderAvatarStudioUI();
+      if (id === 'modal-wallpaper') renderWallpaperUI();
+      if (id === 'modal-character') renderCharFormUI();
+      if (id === 'modal-ancient') renderAncientUI();
+      if (id === 'modal-worlds') renderWorldsUI();
+      if (id === 'modal-bear') renderBearUI();
+      if (id === 'modal-choco') renderChocoUI();
+      if (id === 'modal-frames') renderFramesUI();
+    }
+
+    function closeModal(id) {
+      markUserActivity();
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function toggleStickerDrawer() {
+      isStickerMode = !isStickerMode;
+      if (isStickerMode) {
+        isFurnMode = false;
+        document.getElementById('drawer-furn').classList.add('hidden');
+        document.getElementById('btn-furn-mode').classList.remove('is-on');
+        renderStickerTray();
+      }
+      document.getElementById('drawer-stickers').classList.toggle('hidden', !isStickerMode);
+      document.getElementById('btn-sticker-mode').classList.toggle('is-on', isStickerMode);
+    }
+
+    function renderStickerTray() {
+      const tray = document.getElementById('sticker-tray');
+      tray.innerHTML = state.stickerLib.map(item => {
+        const src = item.type === 'pixel' ? createBadgePreviewUrl(item.key) : item.url;
+        return `
+          <div class="relative shrink-0 group">
+            <button onclick='placeStickerFromLib(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="w-12 h-12 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] p-1.5 flex items-center justify-center active:bg-[#EBC8C4]" title="${item.label || ''}">
+              <img src="${src}" class="w-full h-full object-contain">
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function placeStickerFromLib(item) {
+      placeStickerAt(item, 4.5 + (Math.random() - 0.5), 5.5 + (Math.random() - 0.5));
+    }
+
+    function placeStickerAt(item, gx, gy) {
+      const uid = 'st-' + Date.now();
+      state.placedStickers.push({
+        uid,
+        type: item.type || 'image',
+        key: item.key || '',
+        url: item.url || '',
+        gx, gy,
+        scale: 1.0,
+        flip: false
+      });
+      selStickerUid = uid;
+      updateStickerEditBar();
+      saveState();
+    }
+
+    function updateStickerEditBar() {
+      const bar = document.getElementById('sticker-edit-bar');
+      const st = state.placedStickers.find(x => x.uid === selStickerUid);
+      if (!st) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      document.getElementById('sticker-scale-range').value = st.scale || 1.0;
+    }
+
+    function updateStickerScale() {
+      const st = state.placedStickers.find(x => x.uid === selStickerUid);
+      if (st) { st.scale = parseFloat(document.getElementById('sticker-scale-range').value); saveState(); }
+    }
+    function flipSelSticker() {
+      const st = state.placedStickers.find(x => x.uid === selStickerUid);
+      if (st) { st.flip = !st.flip; saveState(); }
+    }
+    function delSelSticker() {
+      state.placedStickers = state.placedStickers.filter(x => x.uid !== selStickerUid);
+      selStickerUid = null;
+      updateStickerEditBar();
+      saveState();
+    }
+    function clearAllStickers() {
+      state.placedStickers = [];
+      selStickerUid = null;
+      updateStickerEditBar();
+      saveState();
+    }
+    function handleStickerUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        readAndCompressImage(file, 160, (url) => {
+          const item = { id: 'lib-' + Date.now() + Math.random(), type: 'image', url, label: '自繪貼紙' };
+          state.stickerLib.push(item);
+          renderStickerTray();
+          placeStickerFromLib(item);
+        });
+      });
+    }
+
+    function renderAvatarStudioUI() {
+      const av = state.avatar;
+      document.getElementById('inp-hair-color').value = av.hairColor;
+      document.getElementById('inp-tip-color').value = av.tipColor;
+      document.getElementById('sel-grad-mode').value = av.gradientMode;
+      document.getElementById('inp-outfit-color').value = av.outfitColor;
+      document.getElementById('inp-eye-color').value = av.eyeColor;
+      document.getElementById('chk-hold-bear').checked = !!av.holdBear;
+
+      const hasCustom = !!(av.customSpriteUrl || av.customSleepUrl);
+      document.getElementById('btn-clear-sprite').classList.toggle('hidden', !hasCustom);
+
+      const sc = av.customSpriteScale || 1.0;
+      document.getElementById('inp-sprite-scale').value = sc;
+      document.getElementById('lbl-sprite-scale').textContent = sc.toFixed(2) + 'x';
+
+      const slSc = av.customSleepScale || 1.0;
+      document.getElementById('inp-sleep-scale').value = slSc;
+      document.getElementById('lbl-sleep-scale').textContent = slSc.toFixed(2) + 'x';
+
+      const bangsOpts = [{ id: 'wispy', name: '空氣八字' }, { id: 'hime', name: '姬髮公主' }, { id: 'blunt', name: '齊瀏海' }];
+      document.getElementById('grid-bangs').innerHTML = bangsOpts.map(o => `
+        <button onclick="updateAvatarOpt('bangs', '${o.id}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.bangs === o.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${o.name}</button>
+      `).join('');
+
+      const hairOpts = [{ id: 'lowtwins', name: '低雙馬尾' }, { id: 'twintails', name: '高雙馬尾' }, { id: 'longwave', name: '波浪長髮' }, { id: 'bob', name: '內彎短髮' }];
+      document.getElementById('grid-hairstyle').innerHTML = hairOpts.map(o => `
+        <button onclick="updateAvatarOpt('hairstyle', '${o.id}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.hairstyle === o.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${o.name}</button>
+      `).join('');
+
+      const outfitOpts = [{ id: 'nightgown', name: '蕾絲睡裙' }, { id: 'apron', name: '圍裙洋裝' }, { id: 'lolita', name: '蓬蓬洋裝' }];
+      document.getElementById('grid-outfit').innerHTML = outfitOpts.map(o => `
+        <button onclick="updateAvatarOpt('outfit', '${o.id}')" class="py-1.5 rounded-xl border-2 text-xs font-bold ${av.outfit === o.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}">${o.name}</button>
+      `).join('');
+
+      const renderSwatches = (elId, prop, colors) => {
+        document.getElementById(elId).innerHTML = colors.map(c =>
+          `<button onclick="updateAvatarOpt('${prop}', '${c}')" class="w-5 h-5 rounded-full border border-[#4A3533]" style="background:${c};"></button>`
+        ).join('');
+      };
+      renderSwatches('swatches-hair', 'hairColor', ['#7A5450', '#4A3533', '#B58E8A', '#F3D2D8', '#332C3D']);
+      renderSwatches('swatches-tip', 'tipColor', ['#F3B4C2', '#FEF2F1', '#D4A3FF', '#F7D275', '#9BD4E4']);
+      renderSwatches('swatches-outfit', 'outfitColor', ['#987470', '#E59AA8', '#FEF2F1', '#6D4E4B', '#7B8CDE']);
+      renderSwatches('swatches-eye', 'eyeColor', ['#6E4752', '#4A6FA5', '#8C5E4F', '#C96B84', '#5B8C6E']);
+    }
+
+    function updateAvatarOpt(key, val) {
+      state.avatar[key] = val;
+      saveState();
+      renderAvatarStudioUI();
+    }
+
+    function handleCustomSpriteUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      readAndCompressImage(f, 220, (url) => {
+        state.avatar.customSpriteUrl = url;
+        saveState();
+        renderAvatarStudioUI();
+      });
+    }
+
+    function handleCustomSleepUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      readAndCompressImage(f, 220, (url) => {
+        state.avatar.customSleepUrl = url;
+        saveState();
+        renderAvatarStudioUI();
+      });
+    }
+
+    function clearCustomSprite() {
+      state.avatar.customSpriteUrl = '';
+      state.avatar.customSleepUrl = '';
+      saveState();
+      renderAvatarStudioUI();
+    }
+
+    function resetAvatarDefault() {
+      state.avatar = { ...DEFAULT_AVATAR };
+      saveState();
+      renderAvatarStudioUI();
+    }
+
+    function renderWallpaperUI() {
+      const items = [
+        { id: 'argyle', name: '煙燻粉棕斜菱格' },
+        { id: 'lace-ribbon', name: '草莓牛奶雙色條紋' },
+        { id: 'cocoa-plaid', name: '那不勒斯可可格紋' },
+        { id: 'starry', name: '星夜可可金星點' },
+        { id: 'vanilla', name: '純白香草蕾絲壁' }
+      ];
+      document.getElementById('wallpaper-grid').innerHTML = items.map(it => `
+        <button onclick="setWallpaper('${it.id}')" class="p-3 rounded-xl border-2 text-xs font-bold ${state.wallpaperType === it.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FFF9F8] border-[#BFA9A6]'}">
+          ${it.name}
+        </button>
+      `).join('');
+    }
+    function setWallpaper(id) {
+      state.wallpaperType = id;
+      saveState();
+      renderWallpaperUI();
+    }
+    function handleWallpaperUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      readAndCompressImage(f, 360, (url) => {
+        state.customWallpaperUrl = url;
+        state.wallpaperType = 'custom';
+        saveState();
+        renderWallpaperUI();
+      });
+    }
+
+    function getDefaultPortraitSvg() {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 36 36" shape-rendering="crispEdges"><rect width="36" height="36" fill="#FEF2F1"/><rect x="8" y="6" width="20" height="22" fill="#7A5450"/><rect x="10" y="10" width="16" height="14" fill="#FCE5DC"/><rect x="12" y="16" width="3" height="4" fill="#6E4752"/><rect x="21" y="16" width="3" height="4" fill="#6E4752"/><rect x="11" y="25" width="14" height="9" fill="#987470"/></svg>'
+      );
+    }
+    function renderCharFormUI() {
+      const c = state.character;
+      document.getElementById('oc-name').value = c.name;
+      document.getElementById('oc-title').value = c.title;
+      document.getElementById('oc-skill').value = c.skill;
+      document.getElementById('oc-likes').value = c.likes;
+      document.getElementById('oc-quote').value = c.quote;
+      document.getElementById('oc-story').value = c.story;
+      document.getElementById('oc-portrait-img').src = c.portraitUrl || getDefaultPortraitSvg();
+    }
+    function saveCharForm() {
+      state.character.name = document.getElementById('oc-name').value;
+      state.character.title = document.getElementById('oc-title').value;
+      state.character.skill = document.getElementById('oc-skill').value;
+      state.character.likes = document.getElementById('oc-likes').value;
+      state.character.quote = document.getElementById('oc-quote').value;
+      state.character.story = document.getElementById('oc-story').value;
+      saveState();
+    }
+    function handlePortraitUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      readAndCompressImage(f, 360, (url) => {
+        state.character.portraitUrl = url;
+        saveState();
+        renderCharFormUI();
+      });
+    }
+
+    function exportCharCardPNG() {
+      const c = document.createElement('canvas');
+      c.width = 760; c.height = 460;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FEF2F1'; ctx.fillRect(0, 0, 760, 460);
+      ctx.strokeStyle = '#4A3533'; ctx.lineWidth = 8; ctx.strokeRect(12, 12, 736, 436);
+      ctx.fillStyle = '#F4DFDC'; ctx.fillRect(24, 24, 712, 56);
+      ctx.fillStyle = '#4A3533'; ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('OC 角色設定卡 — ' + (state.character.name || '未命名'), 44, 60);
+      ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#6D4E4B';
+      ctx.fillText('稱號：' + state.character.title, 44, 118);
+      ctx.fillText('專長：' + state.character.skill, 44, 152);
+      ctx.fillText('喜好：' + state.character.likes, 44, 186);
+      ctx.fillText('語錄：' + state.character.quote, 44, 224);
+      const a = document.createElement('a');
+      a.download = 'OC_Card.png';
+      a.href = c.toDataURL('image/png');
+      a.click();
+    }
+
+    function renderAncientUI() {
+      document.getElementById('custom-books-row').innerHTML = (state.customBooks || []).map(b => `
+        <div class="relative w-14 h-20 rounded-lg border-2 border-[#4A3533] overflow-hidden shrink-0">
+          <img src="${b.url}" class="w-full h-full object-cover">
+          <button onclick="delBookCover('${b.id}')" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] px-1">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('ancient-list').innerHTML = state.ancientNotes.map(n => `
+        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-xs text-[#6D4E4B]">${n.source}</span>
+            <button onclick="delAncientNote(${n.id})" class="text-xs text-[#987470] font-bold">✕</button>
+          </div>
+          <p class="font-serif-tc font-bold text-xs bg-[#FEF2F1] p-2 rounded-lg">${n.orig}</p>
+          <p class="text-xs leading-relaxed">${n.trans}</p>
+          <p class="text-[11px] font-bold text-[#987470]">線索：${n.clue}</p>
+        </div>
+      `).join('');
+    }
+    function handleBookCoverUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      readAndCompressImage(f, 180, (url) => {
+        if (!state.customBooks) state.customBooks = [];
+        if (state.customBooks.length >= 3) state.customBooks.shift();
+        state.customBooks.push({ id: 'bk-' + Date.now(), url });
+        saveState();
+        renderAncientUI();
+      });
+    }
+    function delBookCover(id) {
+      state.customBooks = state.customBooks.filter(b => b.id !== id);
+      saveState();
+      renderAncientUI();
+    }
+    function addAncientNote() {
+      const src = document.getElementById('anc-source').value.trim();
+      const orig = document.getElementById('anc-orig').value.trim();
+      if (!src || !orig) return;
+      state.ancientNotes.unshift({
+        id: Date.now(),
+        source: src,
+        orig,
+        trans: document.getElementById('anc-trans').value.trim(),
+        clue: document.getElementById('anc-clue').value.trim()
+      });
+      document.getElementById('anc-source').value = '';
+      document.getElementById('anc-orig').value = '';
+      document.getElementById('anc-trans').value = '';
+      document.getElementById('anc-clue').value = '';
+      saveState();
+      renderAncientUI();
+    }
+    function delAncientNote(id) {
+      state.ancientNotes = state.ancientNotes.filter(n => n.id !== id);
+      saveState();
+      renderAncientUI();
+    }
+
+    function renderWorldsUI() {
+      document.getElementById('worlds-list').innerHTML = state.dreamWorlds.map(w => `
+        <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl overflow-hidden flex flex-col">
+          <div class="relative cursor-pointer" onclick="openWorldView(${w.id})">
+            <img src="${w.image}" class="w-full h-32 object-cover bg-[#241615]">
+            <span class="absolute bottom-2 right-2 bg-[#4A3533]/85 text-[#FEF2F1] text-[10px] font-bold px-2 py-0.5 rounded-full">點擊查看大圖</span>
+          </div>
+          <div class="p-3 space-y-1">
+            <div class="flex justify-between items-center">
+              <h4 class="font-bold text-xs">${w.name}</h4>
+              <button onclick="delDreamWorld(${w.id})" class="text-xs text-[#987470] font-bold">✕</button>
+            </div>
+            <p class="text-[11px] font-bold text-[#987470]">${w.tag} ・ ${w.trigger}</p>
+            <p class="text-xs leading-relaxed">${w.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    function openWorldView(id) {
+      const w = state.dreamWorlds.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('wv-title').textContent = w.name;
+      document.getElementById('wv-img').src = w.image;
+      document.getElementById('wv-tag').textContent = w.tag;
+      document.getElementById('wv-trigger').textContent = '入夢契機：' + w.trigger;
+      document.getElementById('wv-desc').textContent = w.desc;
+      openModal('modal-world-view');
+    }
+    function handleWorldImgSelect(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      readAndCompressImage(f, 360, (url) => {
+        pendingWorldImg = url;
+        document.getElementById('w-img-label').textContent = '已選圖片';
+      });
+    }
+    function addDreamWorld() {
+      const name = document.getElementById('w-name').value.trim();
+      if (!name) return;
+      state.dreamWorlds.unshift({
+        id: Date.now(),
+        name,
+        tag: document.getElementById('w-tag').value.trim() || '未知星域',
+        trigger: document.getElementById('w-trigger').value.trim() || '枕邊打盹',
+        desc: document.getElementById('w-desc').value.trim(),
+        image: pendingWorldImg || defaultState.dreamWorlds[0].image
+      });
+      pendingWorldImg = '';
+      document.getElementById('w-name').value = '';
+      document.getElementById('w-tag').value = '';
+      document.getElementById('w-trigger').value = '';
+      document.getElementById('w-desc').value = '';
+      document.getElementById('w-img-label').textContent = '+ 上傳世界插畫';
+      saveState();
+      renderWorldsUI();
+    }
+    function delDreamWorld(id) {
+      state.dreamWorlds = state.dreamWorlds.filter(w => w.id !== id);
+      saveState();
+      renderWorldsUI();
+    }
+
+    function renderBearUI() {
+      const presets = [
+        { id: 'bear-classic', name: '經典可可棕熊' },
+        { id: 'bear-bow', name: '草莓緞帶小熊' },
+        { id: 'bear-milk', name: '奶油奶茶小熊' }
+      ];
+      const all = [...presets, ...(state.customBears || [])];
+      document.getElementById('bear-grid').innerHTML = all.map(b => `
+        <button onclick="selectBear('${b.id}')" class="p-3 rounded-xl border-2 text-xs font-bold flex flex-col items-center gap-1 ${state.selectedBearId === b.id ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FFF9F8] border-[#BFA9A6]'}">
+          <span>${b.name}</span>
+        </button>
+      `).join('');
+    }
+    function selectBear(id) {
+      state.selectedBearId = id;
+      saveState();
+      renderBearUI();
+    }
+    function handleBearUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      readAndCompressImage(f, 180, (url) => {
+        const id = 'cb-' + Date.now();
+        if (!state.customBears) state.customBears = [];
+        state.customBears.push({ id, name: '自繪小熊', url });
+        state.selectedBearId = id;
+        saveState();
+        renderBearUI();
+      });
+    }
+
+    const CHOCOS = [
+      { id: 0, name: '海鹽焦糖生巧', color: '#6D4E4B', msg: '大吉：今天抱著小熊打盹，會夢見靈感滿滿的星夜古書閣。' },
+      { id: 1, name: '草莓白巧心型', color: '#E59AA8', msg: '吉兆：適合翻開書桌筆記本，寫下新的少女故事與幻想設定。' },
+      { id: 2, name: '金箔榛果松露', color: '#987470', msg: '幸運：窗邊黃銅渾天儀正在閃耀，新世界的星圖即將解鎖。' },
+      { id: 3, name: '72%醇苦可可', color: '#4A3533', msg: '靜謐：點亮暖黃檯燈喝杯熱可可，最適合專心解讀古文殘卷。' },
+      { id: 4, name: '玫瑰覆盆子夾心', color: '#D96B84', msg: '甜美：為小屋換上新壁紙或擺飾，會帶來整天的好心情。' },
+      { id: 5, name: '香草奶油方塊', color: '#FEF2F1', msg: '安眠：今夜會在軟綿綿的蕾絲被窩裡做一場溫柔又甜甜的長夢。' }
+    ];
+    function renderChocoUI() {
+      document.getElementById('choco-grid').innerHTML = CHOCOS.map(ch => {
+        const eaten = state.eatenChocos.includes(ch.id);
+        return `
+          <button onclick="eatChoco(${ch.id})" class="h-16 rounded-xl border-2 border-[#BFA9A6] flex flex-col items-center justify-center p-1 text-center ${eaten ? 'opacity-30 bg-[#241615]' : 'bg-[#FFF9F8]'}" ${eaten ? 'disabled' : ''}>
+            <span class="w-6 h-6 rounded-full border border-[#4A3533] mb-1" style="background:${ch.color};"></span>
+            <span class="text-[10px] font-bold text-[#4A3533]">${eaten ? '已品嚐' : ch.name}</span>
+          </button>`;
+      }).join('');
+    }
+    function eatChoco(id) {
+      const ch = CHOCOS.find(x => x.id === id);
+      if (!ch) return;
+      state.eatenChocos.push(id);
+      document.getElementById('choco-fortune').textContent = ch.msg;
+      saveState();
+      renderChocoUI();
+    }
+    function refillChocos() {
+      state.eatenChocos = [];
+      document.getElementById('choco-fortune').textContent = '手工巧克力禮盒已重新補滿';
+      saveState();
+      renderChocoUI();
+    }
+
+    function renderFramesUI() {
+      const art = (state.frameArts && state.frameArts[0]) || '';
+      document.getElementById('frames-upload-grid').innerHTML = `
+        <div class="flex flex-col items-center gap-2 bg-[#FFF9F8] p-3 rounded-xl border-2 border-[#BFA9A6] w-56">
+          <div class="w-full h-36 bg-[#FEF2F1] border border-[#4A3533] rounded-lg overflow-hidden flex items-center justify-center">
+            ${art ? `<img src="${art}" class="w-full h-full object-contain">` : `<span class="text-xs text-[#987470]">尚未上傳插畫</span>`}
+          </div>
+          <div class="flex gap-2 w-full">
+            <label class="flex-1 px-action bg-[#FEF2F1] text-center py-1.5 text-xs font-bold cursor-pointer">
+              <span>+ 上傳畫作</span>
+              <input type="file" accept="image/*" onchange="handleFrameUpload(event)" class="hidden">
+            </label>
+            ${art ? `<button onclick="clearFrameArt()" class="px-action bg-red-500 text-white px-2.5 py-1.5 text-xs font-bold">清除</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+    function handleFrameUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      readAndCompressImage(f, 320, (url) => {
+        state.frameArts[0] = url;
+        saveState();
+        renderFramesUI();
+      });
+    }
+    function clearFrameArt() {
+      state.frameArts[0] = '';
+      saveState();
+      renderFramesUI();
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.download = 'OC_Room_Backup.json';
+      a.href = URL.createObjectURL(blob);
+      a.click();
+    }
+    function importBackupJSON(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          state = { ...defaultState, ...JSON.parse(ev.target.result) };
+          saveState();
+          renderCharFormUI();
+        } catch (err) {}
+      };
+      r.readAsText(f);
+    }
+
+    window.addEventListener('resize', fitViewToScreen);
+    fitViewToScreen();
+    renderLoop();
+  </script>
+</body>
+</html>
