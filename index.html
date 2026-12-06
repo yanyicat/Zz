@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>榛葉 小屋</title>
+  <title>榛葉 秘密房間</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,7 +135,7 @@
         <path d="M3 4h10v3H3zM2 7h12v5H2z" fill="none" stroke="#4A3533" stroke-width="1"/>
       </svg>
     </button>
-    <button id="btn-sticker-mode" onclick="toggleStickerDrawer()" class="px-btn" aria-label="小物貼紙箱">
+    <button id="btn-sticker-mode" onclick="toggleStickerDrawer()" class="px-btn" aria-label="手繪小物貼紙箱">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
         <rect x="3" y="3" width="10" height="10" rx="2" fill="#EBC8C4" stroke="#4A3533" stroke-width="1.2"/>
         <rect x="5" y="5" width="2" height="2" fill="#D96B84"/><rect x="9" y="5" width="2" height="2" fill="#F7D275"/>
@@ -168,7 +168,7 @@
   <!-- 底部抽屜 A：全物件方格移動與佈置系統 -->
   <div id="drawer-furn" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg bg-[#FEF2F1]/96 border-[#4A3533] rounded-2xl shadow-2xl p-3 z-40" style="border-width: 3px; margin-bottom: env(safe-area-inset-bottom);">
     <div class="flex items-center justify-between pb-1.5 mb-2 border-b-2 border-[#BFA9A6]">
-      <span class="font-bold text-xs text-[#4A3533]">方格佈置：點選傢俱/地毯/大窗/音遊小窗/相框後點擊方格或方向鍵</span>
+      <span class="font-bold text-xs text-[#4A3533]">方格佈置：點選傢俱/地毯/窗戶/相框後點擊方格或方向鍵</span>
       <div class="flex items-center gap-1 shrink-0">
         <button onclick="resetAllFurn()" class="px-2 py-1 rounded bg-[#4A3533] text-[#FEF2F1] font-bold text-[10px]">全部歸位</button>
         <button onclick="toggleFurnDrawer()" class="w-7 h-7 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">✕</button>
@@ -197,6 +197,7 @@
       <button onclick="selectFurnItem('window')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">星河大窗戶</button>
       <button onclick="selectFurnItem('gamewindow')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">音遊圓小窗</button>
       <button onclick="selectFurnItem('painting')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">左牆大相框</button>
+      <button onclick="selectFurnItem('rightframe')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">右牆畫框</button>
       <button onclick="addExtraFurn('nightstand')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 雕花床頭櫃</button>
       <button onclick="addExtraFurn('sofa')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 奶油大沙發</button>
       <button onclick="addExtraFurn('teatable')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 蕾絲圓茶几</button>
@@ -206,10 +207,10 @@
     </div>
   </div>
 
-  <!-- 底部抽屜 B：15 款高精細手繪點陣貼紙箱 -->
+  <!-- 底部抽屜 B：手繪小物貼紙箱 -->
   <div id="drawer-stickers" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg bg-[#FEF2F1]/96 border-[#4A3533] rounded-2xl shadow-2xl p-3 z-40" style="border-width: 3px; margin-bottom: env(safe-area-inset-bottom);">
     <div class="flex items-center justify-between pb-1.5 mb-2 border-b-2 border-[#BFA9A6]">
-      <span class="font-bold text-xs text-[#4A3533]">小物貼紙箱（點圖案放入方格，可直接拖曳或調整）</span>
+      <span class="font-bold text-xs text-[#4A3533]">手繪小物貼紙箱（點圖案放入方格，可直接拖曳或調整）</span>
       <div class="flex items-center gap-1.5 shrink-0">
         <label class="px-2.5 py-1 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] text-[11px] font-bold cursor-pointer">
           <span>+ 上傳 PNG</span>
@@ -611,14 +612,14 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 8：左牆單一雕花大相框自訂畫作 ==================== -->
+  <!-- ==================== 彈窗 8：左牆/右牆雕花相框自訂畫作 ==================== -->
   <div id="modal-frames" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="argyle-sheet px-modal w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between border-b-2 border-[#BFA9A6] pb-2">
-        <h3 class="text-base font-bold text-[#4A3533]">左牆雕花大相框自訂插畫</h3>
+        <h3 id="modal-frames-title" class="text-base font-bold text-[#4A3533]">雕花相框自訂插畫</h3>
         <button onclick="closeModal('modal-frames')" class="font-bold text-lg text-[#987470]">✕</button>
       </div>
-      <p class="text-xs text-[#987470]">上傳一張你的插畫或照片（自動維持原圖比例不扭曲），立即裱框掛上左牆！</p>
+      <p class="text-xs text-[#987470]">上傳一張你的插畫或照片（自動維持原圖比例不扭曲），立即裱框掛上牆壁！</p>
       <div id="frames-upload-grid" class="flex justify-center"></div>
       <div class="flex justify-end">
         <button onclick="closeModal('modal-frames')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">完成並關閉</button>
@@ -762,7 +763,7 @@
     /* ==========================================================================
        1. 2 倍超精細 2:1 等角點陣網格系統 (540×880 離屏畫布)
        ========================================================================== */
-    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v16';
+    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v17';
     const PIX_W = 540;
     const PIX_H = 880;
 
@@ -846,15 +847,16 @@
       bed:      { gx: 6, gy: 0, w: 3, d: 4, rot: 0, name: '荷葉邊夢幻公主床' }
     };
 
-    // 完全照圖三圖四的預設位置：沙發靠角落、地毯襯沙發、小窗在椅子上方不被書櫃擋住
     const DEFAULT_DECOR = {
       rug:        { gx: 3.2, gy: 2.2, r: 2.3, name: '花瓣蕾絲圓地毯' },
       window:     { gx: 7.2, gz: 3.1, name: '右牆星河大窗戶' },
       gamewindow: { gy: 1.2, gz: 3.5, name: '星穹音遊圓小窗' },
-      painting:   { gy: 7.8, gz: 3.2, name: '左牆雕花大相框' }
+      painting:   { gy: 7.8, gz: 3.2, name: '左牆雕花大相框' },
+      rightframe: { gx: 9.2, gz: 3.1, name: '右牆雕花畫框' }
     };
 
     const STICKER_CATALOG = [
+      { id: 's-plushbear', type: 'pixel', key: 'plushbear', label: '迷你小熊娃娃' },
       { id: 's-bearcap',   type: 'pixel', key: 'bearcap',   label: '睡帽小熊' },
       { id: 's-moon',      type: 'pixel', key: 'moon',      label: '彎月抱枕' },
       { id: 's-sleephat',  type: 'pixel', key: 'sleephat',  label: '粉白睡帽' },
@@ -871,6 +873,8 @@
       { id: 's-cupcake',   type: 'pixel', key: 'cupcake',   label: '奶油杯子蛋糕' },
       { id: 's-lacebow',   type: 'pixel', key: 'lacebow',   label: '雙色蕾絲蝴蝶結' }
     ];
+
+    let activeFrameIndex = 0;
 
     const defaultState = {
       avatar: { ...DEFAULT_AVATAR },
@@ -895,7 +899,7 @@
       decorPos: JSON.parse(JSON.stringify(DEFAULT_DECOR)),
       extraFurnitures: [
         { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9, gy: 0, rot: 1 },
-        { uid: 'ef-default-sofa', kind: 'sofa', gx: 1.0, gy: 0.4, rot: 0 },
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0, gy: 0, rot: 0 },
         { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 4.0, gy: 5.5, rot: 0 }
       ],
       placedStickers: [],
@@ -954,6 +958,7 @@
             character: { ...defaultState.character, ...(p.character || {}) },
             furniture: mergedFurn,
             decorPos: { ...DEFAULT_DECOR, ...(p.decorPos || {}) },
+            frameArts: Array.isArray(p.frameArts) ? p.frameArts : ['', '', ''],
             extraFurnitures: Array.isArray(p.extraFurnitures) ? p.extraFurnitures : defaultState.extraFurnitures,
             stickerLib: [...JSON.parse(JSON.stringify(STICKER_CATALOG)), ...customUploaded]
           };
@@ -1174,6 +1179,7 @@
       }
 
       drawWallPaintings();
+      drawRightWallFrame();
       drawMiniGameWindow();
       drawWallWindow();
     }
@@ -1300,6 +1306,51 @@
         if (im) {
           pCtx.save();
           pCtx.setTransform(1, -0.5, 0, 1, pTL.x + 6, pTL.y + 3);
+          const iw = Math.max(1, w - 12);
+          const ih = Math.max(1, h - 12);
+          pCtx.beginPath();
+          pCtx.rect(0, 0, iw, ih);
+          pCtx.clip();
+          const nw = im.naturalWidth || im.width || iw;
+          const nh = im.naturalHeight || im.height || ih;
+          const sc = Math.max(iw / nw, ih / nh);
+          const dw = nw * sc, dh = nh * sc;
+          pCtx.drawImage(im, (iw - dw) * 0.5, (ih - dh) * 0.5, dw, dh);
+          pCtx.restore();
+        }
+      }
+    }
+
+    // 右牆可自訂上傳圖片的雕花畫框
+    function drawRightWallFrame() {
+      const rf = state.decorPos.rightframe || DEFAULT_DECOR.rightframe;
+      const gxCenter = Math.max(8.6, Math.min(9.6, rf.gx));
+      const gzCenter = Math.max(2.5, Math.min(3.8, rf.gz));
+      const pTL = gToPx(gxCenter - 0.75, 0.05, gzCenter + 0.65);
+      const pTR = gToPx(gxCenter + 0.75, 0.05, gzCenter + 0.65);
+      const pBL = gToPx(gxCenter - 0.75, 0.05, gzCenter - 0.65);
+      const w = pTR.x - pTL.x;
+      const h = pBL.y - pTL.y;
+      const isSel = isFurnMode && selFurnKey === 'rightframe';
+
+      for (let dx = 0; dx <= w; dx += 2) {
+        const sy = Math.round(pTL.y + dx * 0.5);
+        for (let dy = 0; dy <= h; dy += 2) {
+          let col = PAL.cream;
+          if (dx <= 1 || dx >= w - 1 || dy <= 1 || dy >= h - 1) col = isSel ? PAL.gold : PAL.outline;
+          else if (dx <= 3 || dx >= w - 3 || dy <= 3 || dy >= h - 3) col = PAL.gold;
+          else if (dx <= 5 || dx >= w - 5 || dy <= 5 || dy >= h - 5) col = PAL.pureWhite;
+          else col = PAL.blush;
+          pxRect(pTL.x + dx, sy + dy, 2, 2, col);
+        }
+      }
+
+      const artUrl = (state.frameArts && state.frameArts[1]) || '';
+      if (artUrl) {
+        const im = getImg(artUrl);
+        if (im) {
+          pCtx.save();
+          pCtx.setTransform(1, 0.5, 0, 1, pTL.x + 6, pTL.y + 3);
           const iw = Math.max(1, w - 12);
           const ih = Math.max(1, h - 12);
           pCtx.beginPath();
@@ -1538,10 +1589,11 @@
       pxRect(lp.x - 6, lp.y - 24, 14, 10, state.lampMode === 2 ? PAL.milktea : PAL.gold);
       pxRect(lp.x - 4, lp.y - 26, 10, 2, PAL.pureWhite);
 
-      const nbGx = rot ? gx + 1.02 : gx + 0.41;
-      const nbGy = rot ? gy + 0.41 : gy + 1.07;
-      const nbW = rot ? 0.86 : 0.68;
-      const nbD = rot ? 0.68 : 0.86;
+      // 桌上的筆記本往右上再移 1～2 像素，介於檯燈與巧克力之間
+      const nbGx = rot ? gx + 0.96 : gx + 0.35;
+      const nbGy = rot ? gy + 0.35 : gy + 1.01;
+      const nbW = rot ? 0.80 : 0.62;
+      const nbD = rot ? 0.62 : 0.80;
       pxIsoTileRect(nbGx, nbGy, topZ + 0.01, nbW, nbD, PAL.goldDark, PAL.outline);
       pxIsoTileRect(nbGx + 0.04, nbGy + 0.04, topZ + 0.02, nbW - 0.08, nbD - 0.08, PAL.pureWhite, PAL.outline);
 
@@ -1722,7 +1774,7 @@
       if (accCol) pxRect(cx - 6, cy - 10, 14, 2, accCol);
     }
 
-    // 還原最後一張泰迪熊玩偶（後層：大熊頭、耳朵、肚肚；前層：張開的大熊手臂與腳掌把小人圍繞在懷裡）
+    // 放大版毛絨小熊娃娃椅：坐下時熊臂與大熊腳掌圍繞住小人
     function drawPlushBearChairBack(gx, gy) {
       const p = gToPx(gx + 0.9, gy + 0.9, 0);
       const furDark = '#78482A';
@@ -1730,59 +1782,52 @@
       const furLight = '#D49562';
       const snout = '#F2D2A8';
 
-      pxRect(p.x - 32, p.y - 4, 64, 8, 'rgba(36, 22, 21, 0.30)');
+      pxRect(p.x - 40, p.y - 4, 80, 10, 'rgba(36, 22, 21, 0.30)');
 
-      // 左右圓滾滾熊耳朵（帶深色耳窩）
-      pxRect(p.x - 24, p.y - 68, 14, 14, PAL.outline);
-      pxRect(p.x - 22, p.y - 66, 10, 10, furMid);
-      pxRect(p.x - 20, p.y - 64, 6, 6, furDark);
+      pxRect(p.x - 30, p.y - 80, 16, 16, PAL.outline);
+      pxRect(p.x - 28, p.y - 78, 12, 12, furMid);
+      pxRect(p.x - 26, p.y - 76, 8, 8, furDark);
 
-      pxRect(p.x + 10, p.y - 68, 14, 14, PAL.outline);
-      pxRect(p.x + 12, p.y - 66, 10, 10, furMid);
-      pxRect(p.x + 14, p.y - 64, 6, 6, furDark);
+      pxRect(p.x + 14, p.y - 80, 16, 16, PAL.outline);
+      pxRect(p.x + 16, p.y - 78, 12, 12, furMid);
+      pxRect(p.x + 18, p.y - 76, 8, 8, furDark);
 
-      // 圓滾滾大熊頭
-      pxRect(p.x - 22, p.y - 60, 44, 30, PAL.outline);
-      pxRect(p.x - 20, p.y - 58, 40, 26, furMid);
-      pxRect(p.x - 18, p.y - 56, 12, 20, furLight);
-      pxRect(p.x + 10, p.y - 56, 8, 22, furDark);
+      pxRect(p.x - 28, p.y - 70, 56, 36, PAL.outline);
+      pxRect(p.x - 26, p.y - 68, 52, 32, furMid);
+      pxRect(p.x - 24, p.y - 66, 14, 24, furLight);
+      pxRect(p.x + 14, p.y - 66, 10, 26, furDark);
 
-      // 小熊黑豆豆眼與淺米色吻部
-      pxRect(p.x - 10, p.y - 48, 3, 5, PAL.outline);
-      pxRect(p.x + 7,  p.y - 48, 3, 5, PAL.outline);
-      pxRect(p.x - 7,  p.y - 43, 14, 10, snout);
-      pxRect(p.x - 2,  p.y - 42, 4, 4, PAL.outline);
+      pxRect(p.x - 13, p.y - 56, 4, 6, PAL.outline);
+      pxRect(p.x + 9,  p.y - 56, 4, 6, PAL.outline);
+      pxRect(p.x - 9,  p.y - 50, 18, 12, snout);
+      pxRect(p.x - 3,  p.y - 49, 6, 4, PAL.outline);
 
-      // 寬大毛絨熊身體與淺色肚肚
-      pxRect(p.x - 24, p.y - 32, 48, 28, PAL.outline);
-      pxRect(p.x - 22, p.y - 30, 44, 24, furMid);
-      pxRect(p.x - 14, p.y - 26, 28, 18, snout);
+      pxRect(p.x - 30, p.y - 38, 60, 34, PAL.outline);
+      pxRect(p.x - 28, p.y - 36, 56, 30, furMid);
+      pxRect(p.x - 18, p.y - 32, 36, 22, snout);
     }
 
-    // 前景抱抱手與大熊腳掌（小人坐下時會被圍繞在娃娃懷抱中）
     function drawPlushBearChairFront(gx, gy) {
       const p = gToPx(gx + 0.9, gy + 0.9, 0);
       const furDark = '#78482A';
       const furMid = '#B07042';
       const snout = '#F2D2A8';
 
-      // 左、右張開抱住的毛絨熊手臂
-      pxRect(p.x - 34, p.y - 30, 14, 16, PAL.outline);
-      pxRect(p.x - 32, p.y - 28, 10, 12, furMid);
-      pxRect(p.x - 30, p.y - 22, 6, 4, furDark);
+      pxRect(p.x - 44, p.y - 38, 18, 22, PAL.outline);
+      pxRect(p.x - 42, p.y - 36, 14, 18, furMid);
+      pxRect(p.x - 40, p.y - 26, 10, 6, furDark);
 
-      pxRect(p.x + 20, p.y - 30, 14, 16, PAL.outline);
-      pxRect(p.x + 22, p.y - 28, 10, 12, furMid);
-      pxRect(p.x + 24, p.y - 22, 6, 4, furDark);
+      pxRect(p.x + 26, p.y - 38, 18, 22, PAL.outline);
+      pxRect(p.x + 28, p.y - 36, 14, 18, furMid);
+      pxRect(p.x + 30, p.y - 26, 10, 6, furDark);
 
-      // 左、右向前伸出的大熊腳掌（帶淺色腳底肉球）
-      pxRect(p.x - 30, p.y - 14, 18, 14, PAL.outline);
-      pxRect(p.x - 28, p.y - 12, 14, 10, furMid);
-      pxRect(p.x - 26, p.y - 10, 10, 6, snout);
+      pxRect(p.x - 38, p.y - 16, 22, 16, PAL.outline);
+      pxRect(p.x - 36, p.y - 14, 18, 12, furMid);
+      pxRect(p.x - 34, p.y - 12, 14, 8, snout);
 
-      pxRect(p.x + 12, p.y - 14, 18, 14, PAL.outline);
-      pxRect(p.x + 14, p.y - 12, 14, 10, furMid);
-      pxRect(p.x + 16, p.y - 10, 10, 6, snout);
+      pxRect(p.x + 16, p.y - 16, 22, 16, PAL.outline);
+      pxRect(p.x + 18, p.y - 14, 18, 12, furMid);
+      pxRect(p.x + 20, p.y - 12, 14, 8, snout);
     }
 
     function drawExtraFurniture(ef) {
@@ -1797,7 +1842,6 @@
         pxIsoCuboid(gx + 0.06, gy + 0.06, 0, w, d, 0.92, PAL.roseLight, PAL.roseBrown, PAL.mocha);
         pxIsoCuboid(gx + 0.02, gy + 0.02, 0.92, w + 0.08, d + 0.08, 0.14, PAL.pureWhite, PAL.cream, PAL.blush);
 
-        // 旋轉時抽屜與金色把手跟著切換到左前面或右側面
         if (rot) {
           const dP = gToPx(gx + w * 0.5, gy + d + 0.06, 0.56);
           pxRect(dP.x - 3, dP.y, 5, 2, PAL.gold);
@@ -1867,7 +1911,7 @@
     }
 
     /* ==========================================================================
-       5. 22×26 迷你日系 Q 版點陣小人渲染器
+       5. 22×26 迷你日系 Q 版點陣小人渲染器（比例放大＋雙馬尾圖層修正）
        ========================================================================== */
     function shadeHex(hex, amt) {
       let c = hex.replace('#', '');
@@ -1925,6 +1969,7 @@
       };
 
       const tipOrHair = av.gradientMode !== 'none' ? hTip : hMain;
+      const sway = Math.floor(tick / 36) % 2;
 
       const drawBangsFront = () => {
         cap();
@@ -1970,32 +2015,28 @@
         },
         twintails: {
           back: () => {
-            const sway = Math.floor(tick / 36) % 2;
             rect(-2, -3, 12, 6, hDark);
-            rect(-5 - sway, 1, 3, 8, hMain);
-            rect(-5 - sway, 9, 2, 2, tipOrHair);
-            rect(10 + sway, 1, 3, 8, hMain);
-            rect(11 + sway, 9, 2, 2, tipOrHair);
           },
           front: () => {
-            const sway = Math.floor(tick / 36) % 2;
             drawBangsFront();
+            rect(-5 - sway, 1, 3, 7, hMain);
+            rect(-5 - sway, 8, 2, 2, tipOrHair);
+            rect(10 + sway, 1, 3, 7, hMain);
+            rect(11 + sway, 8, 2, 2, tipOrHair);
             row(1, -5 - sway, -3 - sway, rCol);
             row(1, 10 + sway, 12 + sway, rCol);
           }
         },
         lowtwins: {
           back: () => {
-            const sway = Math.floor(tick / 36) % 2;
             rect(-2, -3, 12, 7, hDark);
-            rect(-4 - sway, 3, 3, 8, hMain);
-            rect(-4 - sway, 11, 2, 2, tipOrHair);
-            rect(9 + sway, 3, 3, 8, hMain);
-            rect(10 + sway, 11, 2, 2, tipOrHair);
           },
           front: () => {
-            const sway = Math.floor(tick / 36) % 2;
             drawBangsFront();
+            rect(-4 - sway, 3, 3, 7, hMain);
+            rect(-4 - sway, 10, 2, 2, tipOrHair);
+            rect(9 + sway, 3, 3, 7, hMain);
+            rect(10 + sway, 10, 2, 2, tipOrHair);
             row(3, -4 - sway, -2 - sway, whiteCol);
             row(3, 9 + sway, 11 + sway, whiteCol);
           }
@@ -2110,10 +2151,11 @@
         }
       }
 
-      const pxSize = 3;
+      // 每格 4×4 像素，比例更貼近書桌與床舖
+      const pxSize = 4;
       const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 3 : (Math.floor(tick / 28) % 2) * 2;
       const startX = Math.round(cx - (W * pxSize) / 2);
-      const startY = Math.round(footY - (15 * pxSize) - bob + (isSitting ? 12 : 0));
+      const startY = Math.round(footY - (16 * pxSize) - bob + (isSitting ? 10 : 0));
 
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
@@ -2131,7 +2173,7 @@
         if (im) {
           const sc = av.customSitScale || 1.0;
           const bob = (Math.floor(tick / 32) % 2) * 2;
-          drawImageContain(ctx, im, cx, footY + 12 - bob, Math.round(80 * sc), Math.round(96 * sc));
+          drawImageContain(ctx, im, cx, footY + 12 - bob, Math.round(92 * sc), Math.round(108 * sc));
           return;
         }
       }
@@ -2141,7 +2183,7 @@
         if (im) {
           const sc = av.customSpriteScale || 1.0;
           const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 4 : (Math.floor(tick / 28) % 2) * 2;
-          drawImageContain(ctx, im, cx, footY - bob + (isSitting ? 12 : 0), Math.round(84 * sc), Math.round(108 * sc));
+          drawImageContain(ctx, im, cx, footY - bob + (isSitting ? 12 : 0), Math.round(96 * sc), Math.round(120 * sc));
           return;
         }
       }
@@ -2156,13 +2198,13 @@
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, c.width, c.height);
       ctx.save();
-      ctx.scale(2.1, 2.1);
-      drawPixelGirlSprite(ctx, 40, 68, state.avatar, animTick, 0, false);
+      ctx.scale(1.65, 1.65);
+      drawPixelGirlSprite(ctx, 50, 92, state.avatar, animTick, 0, false);
       ctx.restore();
     }
 
     /* ==========================================================================
-       6. 15 款高精細手繪點陣小物貼紙渲染器
+       6. 手繪點陣小物貼紙渲染器（含迷你小熊娃娃）
        ========================================================================== */
     function drawPixelBadgeSprite(ctx, key, cx, cy, sc = 1) {
       ctx.save();
@@ -2170,7 +2212,20 @@
       ctx.scale(sc * 2, sc * 2);
       const p = (x, y, w, h, col) => pxRect(x, y, w, h, col, ctx);
 
-      if (key === 'bearcap') {
+      if (key === 'plushbear') {
+        // 迷你小熊娃娃（圓耳、大臉、淺米色小嘴、張開小手與小熊腳掌）
+        p(-6, -11, 4, 4, PAL.outline); p(-5, -10, 2, 2, '#B07042');
+        p(2,  -11, 4, 4, PAL.outline); p(3,  -10, 2, 2, '#B07042');
+        p(-5, -8, 10, 7, PAL.outline); p(-4, -7, 8, 5, '#B07042');
+        p(-3, -6, 1, 2, PAL.outline); p(2, -6, 1, 2, PAL.outline);
+        p(-2, -4, 4, 3, '#F2D2A8'); p(-1, -4, 2, 1, PAL.outline);
+        p(-4, -1, 8, 6, PAL.outline); p(-3, 0, 6, 4, '#B07042');
+        p(-2, 0, 4, 3, '#F2D2A8');
+        p(-6, -1, 2, 3, PAL.outline); p(-5, 0, 1, 2, '#B07042');
+        p(4,  -1, 2, 3, PAL.outline); p(5,  0, 1, 2, '#B07042');
+        p(-5, 5, 4, 3, PAL.outline); p(-4, 5, 2, 2, '#78482A');
+        p(1,  5, 4, 3, PAL.outline); p(2,  5, 2, 2, '#78482A');
+      } else if (key === 'bearcap') {
         p(-6, -5, 12, 10, PAL.outline); p(-5, -4, 10, 8, '#8C5E4F');
         p(-5, -3, 1, 6, '#B88474');
         p(-6, -7, 3, 2, PAL.outline); p(3, -7, 3, 2, PAL.outline);
@@ -2533,14 +2588,15 @@
     }
 
     /* ==========================================================================
-       8. 主渲染迴圈（小熊娃娃椅前後雙層圖層，坐下時把手與腳掌圍繞小人）
+       8. 主渲染迴圈
        ========================================================================== */
     let animTick = 0;
     let nextAutoIdleTick = 600;
 
+    // 預設小人位置再往上移一點
     const avatar = {
-      gx: 4.5, gy: 4.7,
-      targetGx: 4.5, targetGy: 4.7,
+      gx: 4.3, gy: 4.2,
+      targetGx: 4.3, targetGy: 4.2,
       walking: false, walkPhase: 0,
       walkFrames: 0,
       sleeping: false,
@@ -2588,7 +2644,7 @@
       spots.push({ gx: rug.gx, gy: rug.gy, action: 'stand' });
 
       const sofa = state.extraFurnitures.find(x => x.kind === 'sofa' || x.kind === 'beanbag' || x.kind === 'bearsofa');
-      if (sofa) spots.push({ gx: sofa.gx + 0.9, gy: sofa.gy + 0.9, action: 'sofa' });
+      if (sofa) spots.push({ gx: sofa.gx + 0.9, gy: sofa.gy + 0.8, action: 'sofa' });
 
       const desk = state.furniture.desk;
       spots.push({ gx: Math.min(8.5, desk.gx + 2.2), gy: desk.gy + 1.2, action: 'stand' });
@@ -2667,9 +2723,8 @@
 
       state.extraFurnitures.forEach(ef => {
         if (ef.kind === 'bearsofa') {
-          // 熊身體在後（depth 較小），熊抱手與腳掌在前（depth 較大，可圍繞坐下的小人）
-          drawables.push({ depth: ef.gx + ef.gy + 1.55, fn: () => drawPlushBearChairBack(ef.gx, ef.gy) });
-          drawables.push({ depth: ef.gx + ef.gy + 2.15, fn: () => drawPlushBearChairFront(ef.gx, ef.gy) });
+          drawables.push({ depth: ef.gx + ef.gy + 1.50, fn: () => drawPlushBearChairBack(ef.gx, ef.gy) });
+          drawables.push({ depth: ef.gx + ef.gy + 2.25, fn: () => drawPlushBearChairFront(ef.gx, ef.gy) });
         } else {
           const extraDepth = ef.kind === 'extr rug' ? 0.02 : (ef.kind === 'sofa' ? 1.9 : 1.0);
           drawables.push({ depth: ef.gx + ef.gy + extraDepth, fn: () => drawExtraFurniture(ef) });
@@ -2702,7 +2757,7 @@
         drawables.push({
           depth: avatar.gx + avatar.gy + 0.15,
           fn: () => {
-            const ap = gToPx(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.25 : 0);
+            const ap = gToPx(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.22 : 0);
             drawPixelGirlSprite(pCtx, ap.x, ap.y, state.avatar, animTick, avatar.walkPhase, avatar.sittingSofa);
           }
         });
@@ -2749,7 +2804,7 @@
       const ap = avatar.sleeping
         ? gToPx(state.furniture.bed.gx + 1.15, state.furniture.bed.gy + 1.22, 1.25)
         : gToPx(avatar.gx, avatar.gy, 0);
-      if (Math.abs(px - ap.x) <= 30 && py >= ap.y - 96 && py <= ap.y + 12) {
+      if (Math.abs(px - ap.x) <= 34 && py >= ap.y - 108 && py <= ap.y + 12) {
         return { kind: 'girl' };
       }
 
@@ -2774,15 +2829,15 @@
       if (Math.hypot(px - lp.x, py - (lp.y - 16)) <= 24) return { kind: 'lamp' };
 
       const nbP = desk.rot
-        ? gToPx(desk.gx + 1.45, desk.gy + 0.75, topZ + 0.02)
-        : gToPx(desk.gx + 0.75, desk.gy + 1.50, topZ + 0.02);
+        ? gToPx(desk.gx + 1.38, desk.gy + 0.68, topZ + 0.02)
+        : gToPx(desk.gx + 0.68, desk.gy + 1.42, topZ + 0.02);
       if (Math.hypot(px - nbP.x, py - nbP.y) <= 26) return { kind: 'notebook' };
 
       for (let i = state.extraFurnitures.length - 1; i >= 0; i--) {
         const ef = state.extraFurnitures[i];
         const span = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 0.9 : 0.5;
         const ep = gToPx(ef.gx + span, ef.gy + span, 0.35);
-        const hitR = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 38 : 26;
+        const hitR = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 42 : 26;
         if (Math.hypot(px - ep.x, py - ep.y) <= hitR) {
           return { kind: 'extra', uid: ef.uid, efKind: ef.kind };
         }
@@ -2814,6 +2869,10 @@
       if (g0.gx >= bed.gx - 0.1 && g0.gx <= bed.gx + bdW && g0.gy >= bed.gy - 0.1 && g0.gy <= bed.gy + bdD) {
         return { kind: 'bed' };
       }
+
+      const rf = state.decorPos.rightframe || DEFAULT_DECOR.rightframe;
+      const rfZone = gToPx(rf.gx, 0.05, rf.gz);
+      if (Math.hypot(px - rfZone.x, py - rfZone.y) <= 32) return { kind: 'rightframe' };
 
       const gw = state.decorPos.gamewindow || DEFAULT_DECOR.gamewindow;
       const gwZone = gToPx(0.05, gw.gy, gw.gz);
@@ -2898,6 +2957,9 @@
         } else if (dragDecor === 'window') {
           const g = pxToG(px, py, state.decorPos.window.gz);
           state.decorPos.window.gx = Math.max(2.0, Math.min(8.0, Math.round(g.gx * 2) / 2));
+        } else if (dragDecor === 'rightframe') {
+          const g = pxToG(px, py, state.decorPos.rightframe.gz);
+          state.decorPos.rightframe.gx = Math.max(8.6, Math.min(9.6, Math.round(g.gx * 2) / 2));
         } else if (dragDecor === 'gamewindow') {
           const g = pxToG(px, py, state.decorPos.gamewindow.gz);
           state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(g.gy * 2) / 2));
@@ -2991,7 +3053,7 @@
       if (!hit) return;
 
       if (isFurnMode) {
-        if (['bookcase', 'desk', 'globe', 'bed', 'rug', 'window', 'gamewindow', 'painting'].includes(hit.kind)) {
+        if (['bookcase', 'desk', 'globe', 'bed', 'rug', 'window', 'gamewindow', 'painting', 'rightframe'].includes(hit.kind)) {
           selectFurnItem(hit.kind);
           return;
         }
@@ -3047,14 +3109,22 @@
         }
       } else if (hit.kind === 'extra') {
         const ef = state.extraFurnitures.find(x => x.uid === hit.uid);
-        if (ef && (ef.kind === 'sofa' || ef.kind === 'beanbag' || ef.kind === 'bearsofa')) {
-          walkAvatarTo(ef.gx + 0.9, ef.gy + 0.9, () => {
+        if (ef && ef.kind === 'bearsofa') {
+          walkAvatarTo(ef.gx + 0.9, ef.gy + 0.85, () => {
+            avatar.sittingSofa = true;
+          });
+        } else if (ef && (ef.kind === 'sofa' || ef.kind === 'beanbag')) {
+          walkAvatarTo(ef.gx + 0.85, ef.gy + 0.85, () => {
             avatar.sittingSofa = true;
           });
         } else if (ef) {
           walkAvatarTo(ef.gx + 0.5, ef.gy + 1.2);
         }
       } else if (hit.kind === 'painting') {
+        activeFrameIndex = 0;
+        openModal('modal-frames');
+      } else if (hit.kind === 'rightframe') {
+        activeFrameIndex = 1;
         openModal('modal-frames');
       } else if (hit.kind === 'gamewindow') {
         openRhythmGame(state.skyMode || 0);
@@ -3122,6 +3192,11 @@
         document.getElementById('furn-sel-name').textContent = w.name;
         document.getElementById('furn-sel-coord').textContent = `右牆位置：${w.gx.toFixed(1)}`;
         rotBtn.classList.add('hidden');
+      } else if (selFurnKey === 'rightframe') {
+        const rf = state.decorPos.rightframe || DEFAULT_DECOR.rightframe;
+        document.getElementById('furn-sel-name').textContent = rf.name;
+        document.getElementById('furn-sel-coord').textContent = `右牆位置：${rf.gx.toFixed(1)}`;
+        rotBtn.classList.add('hidden');
       } else if (selFurnKey === 'gamewindow') {
         const gw = state.decorPos.gamewindow || DEFAULT_DECOR.gamewindow;
         document.getElementById('furn-sel-name').textContent = gw.name;
@@ -3164,6 +3239,8 @@
         state.decorPos.rug.gy = Math.max(1.8, Math.min(8.2, Math.round(gy * 4) / 4));
       } else if (selFurnKey === 'window') {
         state.decorPos.window.gx = Math.max(2.0, Math.min(8.0, Math.round(gx * 2) / 2));
+      } else if (selFurnKey === 'rightframe') {
+        state.decorPos.rightframe.gx = Math.max(8.6, Math.min(9.6, Math.round(gx * 2) / 2));
       } else if (selFurnKey === 'gamewindow') {
         state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(gy * 2) / 2));
       } else if (selFurnKey === 'painting') {
@@ -3195,6 +3272,8 @@
         moveSelFurnTo(state.decorPos.rug.gx + dx * 0.25, state.decorPos.rug.gy + dy * 0.25);
       } else if (selFurnKey === 'window') {
         moveSelFurnTo(state.decorPos.window.gx + dx * 0.5, 0);
+      } else if (selFurnKey === 'rightframe') {
+        moveSelFurnTo(state.decorPos.rightframe.gx + dx * 0.5, 0);
       } else if (selFurnKey === 'gamewindow') {
         moveSelFurnTo(0, state.decorPos.gamewindow.gy + dy * 0.5);
       } else if (selFurnKey === 'painting') {
@@ -3252,13 +3331,13 @@
       state.decorPos = JSON.parse(JSON.stringify(DEFAULT_DECOR));
       state.extraFurnitures = [
         { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9, gy: 0, rot: 1 },
-        { uid: 'ef-default-sofa', kind: 'sofa', gx: 1.0, gy: 0.4, rot: 0 },
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0, gy: 0, rot: 0 },
         { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 4.0, gy: 5.5, rot: 0 }
       ];
-      avatar.gx = 4.5;
-      avatar.gy = 4.7;
-      avatar.targetGx = 4.5;
-      avatar.targetGy = 4.7;
+      avatar.gx = 4.3;
+      avatar.gy = 4.2;
+      avatar.targetGx = 4.3;
+      avatar.targetGy = 4.2;
       selFurnKey = null;
       updateFurnSelBar();
       saveState();
@@ -3756,7 +3835,11 @@
     }
 
     function renderFramesUI() {
-      const art = (state.frameArts && state.frameArts[0]) || '';
+      const titleEl = document.getElementById('modal-frames-title');
+      if (titleEl) {
+        titleEl.textContent = activeFrameIndex === 1 ? '右牆雕花畫框自訂插畫' : '左牆雕花大相框自訂插畫';
+      }
+      const art = (state.frameArts && state.frameArts[activeFrameIndex]) || '';
       document.getElementById('frames-upload-grid').innerHTML = `
         <div class="flex flex-col items-center gap-2 bg-[#FFF9F8] p-3 rounded-xl border-2 border-[#BFA9A6] w-56">
           <div class="w-full h-36 bg-[#FEF2F1] border border-[#4A3533] rounded-lg overflow-hidden flex items-center justify-center">
@@ -3776,13 +3859,13 @@
       const f = e.target.files[0];
       if (!f) return;
       readAndCompressImage(f, 380, (url) => {
-        state.frameArts[0] = url;
+        state.frameArts[activeFrameIndex] = url;
         saveState();
         renderFramesUI();
       });
     }
     function clearFrameArt() {
-      state.frameArts[0] = '';
+      state.frameArts[activeFrameIndex] = '';
       saveState();
       renderFramesUI();
     }
@@ -3811,7 +3894,7 @@
     /* ==========================================================================
        12. 三天空主題 4K 音樂節奏小遊戲
        ========================================================================== */
-    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v6';
+    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v7';
 
     function buildFullSongChart(motifA, motifB, chorusMotif, repeats, includeDoubles = false) {
       const steps = [];
