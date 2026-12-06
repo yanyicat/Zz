@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>榛葉 秘密房間</title>
+  <title>榛葉 小屋</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,7 +135,7 @@
         <path d="M3 4h10v3H3zM2 7h12v5H2z" fill="none" stroke="#4A3533" stroke-width="1"/>
       </svg>
     </button>
-    <button id="btn-sticker-mode" onclick="toggleStickerDrawer()" class="px-btn" aria-label="手繪小物貼紙箱">
+    <button id="btn-sticker-mode" onclick="toggleStickerDrawer()" class="px-btn" aria-label="小物貼紙箱">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
         <rect x="3" y="3" width="10" height="10" rx="2" fill="#EBC8C4" stroke="#4A3533" stroke-width="1.2"/>
         <rect x="5" y="5" width="2" height="2" fill="#D96B84"/><rect x="9" y="5" width="2" height="2" fill="#F7D275"/>
@@ -209,7 +209,7 @@
   <!-- 底部抽屜 B：15 款高精細手繪點陣貼紙箱 -->
   <div id="drawer-stickers" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg bg-[#FEF2F1]/96 border-[#4A3533] rounded-2xl shadow-2xl p-3 z-40" style="border-width: 3px; margin-bottom: env(safe-area-inset-bottom);">
     <div class="flex items-center justify-between pb-1.5 mb-2 border-b-2 border-[#BFA9A6]">
-      <span class="font-bold text-xs text-[#4A3533]">手繪小物貼紙箱（點圖案放入方格，可直接拖曳或調整）</span>
+      <span class="font-bold text-xs text-[#4A3533]">小物貼紙箱（點圖案放入方格，可直接拖曳或調整）</span>
       <div class="flex items-center gap-1.5 shrink-0">
         <label class="px-2.5 py-1 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] text-[11px] font-bold cursor-pointer">
           <span>+ 上傳 PNG</span>
@@ -762,7 +762,7 @@
     /* ==========================================================================
        1. 2 倍超精細 2:1 等角點陣網格系統 (540×880 離屏畫布)
        ========================================================================== */
-    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v15';
+    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v16';
     const PIX_W = 540;
     const PIX_H = 880;
 
@@ -846,10 +846,11 @@
       bed:      { gx: 6, gy: 0, w: 3, d: 4, rot: 0, name: '荷葉邊夢幻公主床' }
     };
 
+    // 完全照圖三圖四的預設位置：沙發靠角落、地毯襯沙發、小窗在椅子上方不被書櫃擋住
     const DEFAULT_DECOR = {
-      rug:        { gx: 4.5, gy: 5.8, r: 2.3, name: '花瓣蕾絲圓地毯' },
+      rug:        { gx: 3.2, gy: 2.2, r: 2.3, name: '花瓣蕾絲圓地毯' },
       window:     { gx: 7.2, gz: 3.1, name: '右牆星河大窗戶' },
-      gamewindow: { gy: 2.2, gz: 3.5, name: '星穹音遊圓小窗' },
+      gamewindow: { gy: 1.2, gz: 3.5, name: '星穹音遊圓小窗' },
       painting:   { gy: 7.8, gz: 3.2, name: '左牆雕花大相框' }
     };
 
@@ -893,8 +894,8 @@
       furniture: JSON.parse(JSON.stringify(DEFAULT_FURN)),
       decorPos: JSON.parse(JSON.stringify(DEFAULT_DECOR)),
       extraFurnitures: [
-        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9.0, gy: 1.5, rot: 0 },
-        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0.4, gy: 0.4, rot: 0 },
+        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9, gy: 0, rot: 1 },
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 1.0, gy: 0.4, rot: 0 },
         { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 4.0, gy: 5.5, rot: 0 }
       ],
       placedStickers: [],
@@ -1237,7 +1238,6 @@
       }
     }
 
-    // 地毯嚴格限制在地板範圍內，不超出界線太多
     function drawSmoothLaceRug(cgx, cgy, rTiles, isSelected = false) {
       const safeGx = Math.max(1.8, Math.min(8.2, cgx));
       const safeGy = Math.max(1.8, Math.min(8.2, cgy));
@@ -1538,7 +1538,6 @@
       pxRect(lp.x - 6, lp.y - 24, 14, 10, state.lampMode === 2 ? PAL.milktea : PAL.gold);
       pxRect(lp.x - 4, lp.y - 26, 10, 2, PAL.pureWhite);
 
-      // 桌上的筆記本往右上移約 1 個像素（遠離巧克力）
       const nbGx = rot ? gx + 1.02 : gx + 0.41;
       const nbGy = rot ? gy + 0.41 : gy + 1.07;
       const nbW = rot ? 0.86 : 0.68;
@@ -1723,47 +1722,67 @@
       if (accCol) pxRect(cx - 6, cy - 10, 14, 2, accCol);
     }
 
-    // 大號毛絨小熊娃娃椅：像一隻胖嘟嘟毛絨熊玩偶坐在地上，中間留出柔軟懷抱凹槽
-    function drawBearSofa(gx, gy) {
-      const p = gToPx(gx + 0.85, gy + 0.85, 0);
-      const furDark = '#6B4226';
-      const furMid = '#9E663C';
-      const furLight = '#C78B58';
-      const snout = '#ECC99E';
+    // 還原最後一張泰迪熊玩偶（後層：大熊頭、耳朵、肚肚；前層：張開的大熊手臂與腳掌把小人圍繞在懷裡）
+    function drawPlushBearChairBack(gx, gy) {
+      const p = gToPx(gx + 0.9, gy + 0.9, 0);
+      const furDark = '#78482A';
+      const furMid = '#B07042';
+      const furLight = '#D49562';
+      const snout = '#F2D2A8';
 
-      pxRect(p.x - 28, p.y - 3, 56, 6, 'rgba(36, 22, 21, 0.32)');
+      pxRect(p.x - 32, p.y - 4, 64, 8, 'rgba(36, 22, 21, 0.30)');
 
-      // 毛絨大熊耳
-      pxRect(p.x - 24, p.y - 48, 12, 12, PAL.outline);
-      pxRect(p.x - 22, p.y - 46, 8, 8, furMid);
-      pxRect(p.x - 20, p.y - 44, 4, 4, furLight);
+      // 左右圓滾滾熊耳朵（帶深色耳窩）
+      pxRect(p.x - 24, p.y - 68, 14, 14, PAL.outline);
+      pxRect(p.x - 22, p.y - 66, 10, 10, furMid);
+      pxRect(p.x - 20, p.y - 64, 6, 6, furDark);
 
-      pxRect(p.x + 12, p.y - 48, 12, 12, PAL.outline);
-      pxRect(p.x + 14, p.y - 46, 8, 8, furMid);
-      pxRect(p.x + 16, p.y - 44, 4, 4, furLight);
+      pxRect(p.x + 10, p.y - 68, 14, 14, PAL.outline);
+      pxRect(p.x + 12, p.y - 66, 10, 10, furMid);
+      pxRect(p.x + 14, p.y - 64, 6, 6, furDark);
 
-      // 胖嘟嘟毛絨熊頭
-      pxRect(p.x - 22, p.y - 42, 44, 24, PAL.outline);
-      pxRect(p.x - 20, p.y - 40, 40, 20, furMid);
-      pxRect(p.x - 18, p.y - 38, 10, 16, furLight);
-      pxRect(p.x + 10, p.y - 38, 8, 16, furDark);
+      // 圓滾滾大熊頭
+      pxRect(p.x - 22, p.y - 60, 44, 30, PAL.outline);
+      pxRect(p.x - 20, p.y - 58, 40, 26, furMid);
+      pxRect(p.x - 18, p.y - 56, 12, 20, furLight);
+      pxRect(p.x + 10, p.y - 56, 8, 22, furDark);
 
-      // 眼睛與吻部
-      pxRect(p.x - 10, p.y - 33, 3, 4, PAL.outline);
-      pxRect(p.x + 7,  p.y - 33, 3, 4, PAL.outline);
-      pxRect(p.x - 6,  p.y - 28, 12, 8, snout);
-      pxRect(p.x - 2,  p.y - 27, 4, 3, PAL.outline);
+      // 小熊黑豆豆眼與淺米色吻部
+      pxRect(p.x - 10, p.y - 48, 3, 5, PAL.outline);
+      pxRect(p.x + 7,  p.y - 48, 3, 5, PAL.outline);
+      pxRect(p.x - 7,  p.y - 43, 14, 10, snout);
+      pxRect(p.x - 2,  p.y - 42, 4, 4, PAL.outline);
 
-      // 娃娃身體與懷抱凹槽（小人可以窩在裡面）
-      pxRect(p.x - 28, p.y - 20, 56, 16, PAL.outline);
-      pxRect(p.x - 26, p.y - 18, 52, 12, furMid);
-      pxRect(p.x - 14, p.y - 17, 28, 10, furLight);
+      // 寬大毛絨熊身體與淺色肚肚
+      pxRect(p.x - 24, p.y - 32, 48, 28, PAL.outline);
+      pxRect(p.x - 22, p.y - 30, 44, 24, furMid);
+      pxRect(p.x - 14, p.y - 26, 28, 18, snout);
+    }
 
-      // 毛絨熊腿
-      pxRect(p.x - 28, p.y - 8, 16, 8, PAL.outline);
-      pxRect(p.x - 26, p.y - 6, 12, 4, furDark);
-      pxRect(p.x + 12, p.y - 8, 16, 8, PAL.outline);
-      pxRect(p.x + 14, p.y - 6, 12, 4, furDark);
+    // 前景抱抱手與大熊腳掌（小人坐下時會被圍繞在娃娃懷抱中）
+    function drawPlushBearChairFront(gx, gy) {
+      const p = gToPx(gx + 0.9, gy + 0.9, 0);
+      const furDark = '#78482A';
+      const furMid = '#B07042';
+      const snout = '#F2D2A8';
+
+      // 左、右張開抱住的毛絨熊手臂
+      pxRect(p.x - 34, p.y - 30, 14, 16, PAL.outline);
+      pxRect(p.x - 32, p.y - 28, 10, 12, furMid);
+      pxRect(p.x - 30, p.y - 22, 6, 4, furDark);
+
+      pxRect(p.x + 20, p.y - 30, 14, 16, PAL.outline);
+      pxRect(p.x + 22, p.y - 28, 10, 12, furMid);
+      pxRect(p.x + 24, p.y - 22, 6, 4, furDark);
+
+      // 左、右向前伸出的大熊腳掌（帶淺色腳底肉球）
+      pxRect(p.x - 30, p.y - 14, 18, 14, PAL.outline);
+      pxRect(p.x - 28, p.y - 12, 14, 10, furMid);
+      pxRect(p.x - 26, p.y - 10, 10, 6, snout);
+
+      pxRect(p.x + 12, p.y - 14, 18, 14, PAL.outline);
+      pxRect(p.x + 14, p.y - 12, 14, 10, furMid);
+      pxRect(p.x + 16, p.y - 10, 10, 6, snout);
     }
 
     function drawExtraFurniture(ef) {
@@ -1771,14 +1790,22 @@
       if (kind === 'extr rug') {
         drawSmoothLaceRug(gx + 0.5, gy + 0.5, 2.0, isFurnMode && selFurnKey === 'extra:' + ef.uid);
       } else if (kind === 'bearsofa') {
-        drawBearSofa(gx, gy);
+        drawPlushBearChairBack(gx, gy);
       } else if (kind === 'nightstand') {
         const w = rot ? 1.05 : 0.85;
         const d = rot ? 0.85 : 1.05;
         pxIsoCuboid(gx + 0.06, gy + 0.06, 0, w, d, 0.92, PAL.roseLight, PAL.roseBrown, PAL.mocha);
         pxIsoCuboid(gx + 0.02, gy + 0.02, 0.92, w + 0.08, d + 0.08, 0.14, PAL.pureWhite, PAL.cream, PAL.blush);
-        const dP = gToPx(gx + w + 0.04, gy + d * 0.5, 0.56);
-        pxRect(dP.x, dP.y, 4, 2, PAL.gold);
+
+        // 旋轉時抽屜與金色把手跟著切換到左前面或右側面
+        if (rot) {
+          const dP = gToPx(gx + w * 0.5, gy + d + 0.06, 0.56);
+          pxRect(dP.x - 3, dP.y, 5, 2, PAL.gold);
+        } else {
+          const dP = gToPx(gx + w + 0.06, gy + d * 0.5, 0.56);
+          pxRect(dP.x, dP.y, 5, 2, PAL.gold);
+        }
+
         const cP = gToPx(gx + w * 0.5, gy + d * 0.5, 1.08);
         pxRect(cP.x - 2, cP.y - 6, 6, 6, PAL.sunsetPink);
         pxRect(cP.x,     cP.y - 10, 2, 4, PAL.gold);
@@ -2122,7 +2149,6 @@
       drawCuteChibiSprite(ctx, cx, footY, av, tick, walkPhase, isSitting, false);
     }
 
-    // 預覽框位置上移
     function renderAvatarPreview() {
       const c = document.getElementById('avatar-preview-canvas');
       if (!c) return;
@@ -2507,12 +2533,11 @@
     }
 
     /* ==========================================================================
-       8. 主渲染迴圈
+       8. 主渲染迴圈（小熊娃娃椅前後雙層圖層，坐下時把手與腳掌圍繞小人）
        ========================================================================== */
     let animTick = 0;
     let nextAutoIdleTick = 600;
 
-    // 預設小人位置稍微往上移一點
     const avatar = {
       gx: 4.5, gy: 4.7,
       targetGx: 4.5, targetGy: 4.7,
@@ -2563,7 +2588,7 @@
       spots.push({ gx: rug.gx, gy: rug.gy, action: 'stand' });
 
       const sofa = state.extraFurnitures.find(x => x.kind === 'sofa' || x.kind === 'beanbag' || x.kind === 'bearsofa');
-      if (sofa) spots.push({ gx: sofa.gx + 0.85, gy: sofa.gy + 0.85, action: 'sofa' });
+      if (sofa) spots.push({ gx: sofa.gx + 0.9, gy: sofa.gy + 0.9, action: 'sofa' });
 
       const desk = state.furniture.desk;
       spots.push({ gx: Math.min(8.5, desk.gx + 2.2), gy: desk.gy + 1.2, action: 'stand' });
@@ -2641,8 +2666,14 @@
       drawables.push({ depth: fMap.bed.gx + fMap.bed.gy + 3.3, fn: () => drawBed(fMap.bed) });
 
       state.extraFurnitures.forEach(ef => {
-        const extraDepth = ef.kind === 'extr rug' ? 0.02 : ((ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 1.9 : 1.0);
-        drawables.push({ depth: ef.gx + ef.gy + extraDepth, fn: () => drawExtraFurniture(ef) });
+        if (ef.kind === 'bearsofa') {
+          // 熊身體在後（depth 較小），熊抱手與腳掌在前（depth 較大，可圍繞坐下的小人）
+          drawables.push({ depth: ef.gx + ef.gy + 1.55, fn: () => drawPlushBearChairBack(ef.gx, ef.gy) });
+          drawables.push({ depth: ef.gx + ef.gy + 2.15, fn: () => drawPlushBearChairFront(ef.gx, ef.gy) });
+        } else {
+          const extraDepth = ef.kind === 'extr rug' ? 0.02 : (ef.kind === 'sofa' ? 1.9 : 1.0);
+          drawables.push({ depth: ef.gx + ef.gy + extraDepth, fn: () => drawExtraFurniture(ef) });
+        }
       });
 
       state.placedStickers.forEach(st => {
@@ -2669,7 +2700,7 @@
 
       if (!avatar.sleeping) {
         drawables.push({
-          depth: avatar.gx + avatar.gy + 0.35,
+          depth: avatar.gx + avatar.gy + 0.15,
           fn: () => {
             const ap = gToPx(avatar.gx, avatar.gy, avatar.sittingSofa ? 0.25 : 0);
             drawPixelGirlSprite(pCtx, ap.x, ap.y, state.avatar, animTick, avatar.walkPhase, avatar.sittingSofa);
@@ -2749,9 +2780,9 @@
 
       for (let i = state.extraFurnitures.length - 1; i >= 0; i--) {
         const ef = state.extraFurnitures[i];
-        const span = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 1.0 : 0.5;
+        const span = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 0.9 : 0.5;
         const ep = gToPx(ef.gx + span, ef.gy + span, 0.35);
-        const hitR = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 36 : 26;
+        const hitR = (ef.kind === 'sofa' || ef.kind === 'bearsofa') ? 38 : 26;
         if (Math.hypot(px - ep.x, py - ep.y) <= hitR) {
           return { kind: 'extra', uid: ef.uid, efKind: ef.kind };
         }
@@ -3017,7 +3048,7 @@
       } else if (hit.kind === 'extra') {
         const ef = state.extraFurnitures.find(x => x.uid === hit.uid);
         if (ef && (ef.kind === 'sofa' || ef.kind === 'beanbag' || ef.kind === 'bearsofa')) {
-          walkAvatarTo(ef.gx + 0.85, ef.gy + 0.85, () => {
+          walkAvatarTo(ef.gx + 0.9, ef.gy + 0.9, () => {
             avatar.sittingSofa = true;
           });
         } else if (ef) {
@@ -3220,8 +3251,8 @@
       state.furniture = JSON.parse(JSON.stringify(DEFAULT_FURN));
       state.decorPos = JSON.parse(JSON.stringify(DEFAULT_DECOR));
       state.extraFurnitures = [
-        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9.0, gy: 1.5, rot: 0 },
-        { uid: 'ef-default-sofa', kind: 'sofa', gx: 0.4, gy: 0.4, rot: 0 },
+        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 9, gy: 0, rot: 1 },
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 1.0, gy: 0.4, rot: 0 },
         { uid: 'ef-default-bearsofa', kind: 'bearsofa', gx: 4.0, gy: 5.5, rot: 0 }
       ];
       avatar.gx = 4.5;
@@ -3780,7 +3811,7 @@
     /* ==========================================================================
        12. 三天空主題 4K 音樂節奏小遊戲
        ========================================================================== */
-    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v5';
+    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v6';
 
     function buildFullSongChart(motifA, motifB, chorusMotif, repeats, includeDoubles = false) {
       const steps = [];
