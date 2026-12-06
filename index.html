@@ -1870,49 +1870,135 @@
           grid[y][0] = 'O'; grid[y][1] = y >= ty + 4 ? 'T' : 'H';
           grid[y][14] = y >= ty + 4 ? 'T' : 'H'; grid[y][15] = 'O';
         }
+    function drawCuteChibiSprite(ctx, cx, footY, av, tick = 0, walkPhase = 0, isSitting = false, isSleeping = false) {
+      const hMain = av.hairColor || '#7A6363';
+      const hDark = shadeHex(hMain, -26);
+      const hLight = shadeHex(hMain, 34);
+      const hTip = av.tipColor || '#F3B4C2';
+      const oMain = av.outfitColor || '#FFF9F8';
+      const oShadow = shadeHex(oMain, -22);
+      const rCol = av.ribbonColor || '#6D4E4B';
+      const eyeCol = av.eyeColor || '#4A3533';
+
+      const pal = {
+        'O': PAL.outline,
+        'H': hMain,
+        'D': hDark,
+        'L': hLight,
+        'T': av.gradientMode !== 'none' ? hTip : hMain,
+        'S': PAL.skin,
+        'B': '#F29EB0',
+        'E': eyeCol,
+        'W': PAL.pureWhite,
+        'C': oMain,
+        'V': oShadow,
+        'R': rCol
+      };
+
+      // 圖二 mimsy 同款 18×24 嚴格左右對稱 Q 版比例（圓潤臉頰＋微露小耳＋兩側捲髮＋併攏對稱小短腿）
+      const grid = [
+        ".....OOOOOOOO.....",
+        "...OOHHHHHHHHOO...",
+        "..OHHHLLLLLLHHHO..",
+        ".OHHHHHHHHHHHHHHO.",
+        ".OHHHDDDDDDDDHHHO.",
+        ".OHHDSSSSSSSSDHHO.",
+        ".OHHSSSSSSSSSSHHHO",
+        "OOHHSSSSSSSSSSHHHO",
+        "OSHHSESSSSSSESHSHO",
+        "OOHHSSSSSSSSSSHHHO",
+        ".OHTBSSSSSSSSBTHO.",
+        ".OHTTTOOOOOOOTTTHO",
+        "OHTTTTOWWRRWWOHTTO",
+        "OHTTTOCCCCCCCCOTTO",
+        ".OOTTOCCCCCCCCOTOO",
+        "..OOTOVVVVVVVVOTOO",
+        "...OOOWWWWWWWWOOO.",
+        ".....OOOOOOOOOO...",
+        "......OSSOSSO.....",
+        "......OSSOSSO.....",
+        "......ORROORRO....",
+        ".......OOOOOO.....",
+        "..................",
+        ".................."
+      ].map(r => r.split(''));
+
+      // 1. 瀏海造型變化
+      if (av.bangs === 'blunt') {
+        for (let x = 4; x <= 13; x++) grid[5][x] = 'H';
+      } else if (av.bangs === 'hime') {
+        for (let x = 4; x <= 13; x++) grid[5][x] = 'H';
+        grid[6][4] = 'H'; grid[6][13] = 'H';
+        grid[7][4] = 'H'; grid[7][13] = 'H';
+        grid[8][4] = 'H'; grid[8][13] = 'H';
+      } else {
+        // 空氣八字瀏海自然分線
+        grid[6][5] = 'H'; grid[6][12] = 'H';
+        grid[7][4] = 'H'; grid[7][13] = 'H';
       }
 
-      // 3. 眨眼 / 閉眼睡覺
+      // 2. 後髮與兩側蓬鬆髮束（短髮 / 雙馬尾 / 波浪長髮）
+      if (av.hairstyle === 'bob') {
+        grid[12][0] = '.'; grid[12][1] = '.'; grid[12][16] = '.'; grid[12][17] = '.';
+        grid[13][0] = '.'; grid[13][1] = '.'; grid[13][16] = '.'; grid[13][17] = '.';
+        grid[14][1] = '.'; grid[14][16] = '.';
+      } else if (av.hairstyle === 'twintails' || av.hairstyle === 'lowtwins') {
+        const ty = av.hairstyle === 'twintails' ? 4 : 8;
+        grid[ty][1] = 'W'; grid[ty][16] = 'W';
+        for (let y = ty + 1; y <= ty + 6; y++) {
+          const col = y >= ty + 4 ? 'T' : 'H';
+          grid[y][0] = 'O'; grid[y][1] = col;
+          grid[y][16] = col; grid[y][17] = 'O';
+        }
+      }
+
+      // 3. 挑染模式
+      if (av.gradientMode === 'streaks') {
+        grid[7][4] = 'T'; grid[8][4] = 'T';
+        grid[7][13] = 'T'; grid[8][13] = 'T';
+      }
+
+      // 4. 眨眼 / 閉眼睡覺
       const blink = isSleeping || ((tick % 160) > 153);
       if (blink) {
-        grid[7][5] = 'S'; grid[7][10] = 'S';
-        grid[8][5] = 'O'; grid[8][10] = 'O';
+        grid[8][5] = 'O'; grid[8][12] = 'O';
       }
 
-      // 4. 頭側小白緞帶
+      // 5. 頭側小白緞帶頭飾
       if (av.starPin !== false) {
-        grid[2][12] = 'W'; grid[3][13] = 'W';
+        grid[2][13] = 'W'; grid[2][14] = 'W';
+        grid[3][14] = 'W';
       }
 
-      // 5. 懷抱迷你垂耳小熊
+      // 6. 懷抱迷你垂耳小熊（睡覺或勾選時）
       if (av.holdBear || isSleeping) {
-        grid[11][6] = 'O'; grid[11][9] = 'O';
-        grid[12][6] = 'W'; grid[12][7] = 'W'; grid[12][8] = 'W'; grid[12][9] = 'W';
-        grid[13][6] = 'W'; grid[13][7] = 'R'; grid[13][8] = 'R'; grid[13][9] = 'W';
-        grid[14][6] = 'O'; grid[14][7] = 'O'; grid[14][8] = 'O'; grid[14][9] = 'O';
+        grid[12][7] = 'O'; grid[12][10] = 'O';
+        grid[13][6] = 'O'; grid[13][7] = 'W'; grid[13][8] = 'W'; grid[13][9] = 'W'; grid[13][10] = 'W'; grid[13][11] = 'O';
+        grid[14][6] = 'O'; grid[14][7] = 'W'; grid[14][8] = 'R'; grid[14][9] = 'R'; grid[14][10] = 'W'; grid[14][11] = 'O';
+        grid[15][7] = 'O'; grid[15][8] = 'O'; grid[15][9] = 'O'; grid[15][10] = 'O';
       }
 
-      // 6. 走路步伐 / 坐姿收腳
+      // 7. 嚴格對稱併攏小短腿（走路交替微抬 / 坐姿收腳）
       const walkFrame = walkPhase !== 0 ? (Math.sin(walkPhase) > 0 ? 1 : 2) : 0;
       if (isSitting || isSleeping) {
-        for (let y = 17; y <= 19; y++) {
-          for (let x = 4; x <= 11; x++) grid[y][x] = '.';
+        for (let y = 18; y <= 21; y++) {
+          for (let x = 5; x <= 12; x++) grid[y][x] = '.';
         }
-        grid[16][5] = 'R'; grid[16][6] = 'R'; grid[16][9] = 'R'; grid[16][10] = 'R';
+        grid[17][6] = 'R'; grid[17][7] = 'R'; grid[17][10] = 'R'; grid[17][11] = 'R';
       } else if (walkFrame === 1) {
-        grid[17][5] = 'R'; grid[18][5] = 'O'; grid[19][5] = '.';
+        grid[19][6] = 'R'; grid[19][7] = 'R'; grid[20][6] = 'O'; grid[20][7] = 'O'; grid[21][6] = '.'; grid[21][7] = '.';
       } else if (walkFrame === 2) {
-        grid[17][10] = 'R'; grid[18][10] = 'O'; grid[19][10] = '.';
+        grid[19][10] = 'R'; grid[19][11] = 'R'; grid[20][10] = 'O'; grid[20][11] = 'O'; grid[21][10] = '.'; grid[21][11] = '.';
       }
 
-      // 繪製點陣矩陣（每格 3×3 像素，整體 48×60 精緻嬌小比例）
+      // 繪製點陣矩陣（每格 3×3 像素，整體 54×66 嬌小對稱比例）
       const pxSize = 3;
       const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 3 : (Math.floor(tick / 28) % 2) * 2;
-      const startX = Math.round(cx - (16 * pxSize) / 2);
-      const startY = Math.round(footY - (20 * pxSize) - bob + (isSitting ? 8 : 0));
+      const startX = Math.round(cx - (18 * pxSize) / 2);
+      const startY = Math.round(footY - (22 * pxSize) - bob + (isSitting ? 8 : 0));
 
       for (let y = 0; y < grid.length; y++) {
-        for (let x = 0; x < 16; x++) {
+        for (let x = 0; x < 18; x++) {
           const ch = grid[y][x];
           if (ch !== '.' && pal[ch]) {
             pxRect(startX + x * pxSize, startY + y * pxSize, pxSize, pxSize, pal[ch], ctx);
