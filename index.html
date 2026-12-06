@@ -7,9 +7,6 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>榛葉 秘密房間</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-cocoa: #241615;
@@ -31,12 +28,12 @@
       overflow: hidden;
       overscroll-behavior: none;
       background-color: var(--bg-cocoa);
-      font-family: 'Zen Maru Gothic', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       color: var(--cocoa-dark);
       user-select: none;
       -webkit-user-select: none;
     }
-    .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+    .font-serif-tc { font-family: "Noto Serif TC", Georgia, serif; }
 
     canvas {
       image-rendering: -moz-crisp-edges;
@@ -119,7 +116,7 @@
   <!-- 全畫面點陣像素畫布 -->
   <canvas id="viewport-canvas"></canvas>
 
-  <!-- 左上角純圖示控制列（無任何 Emoji 與遮擋文字） -->
+  <!-- 左上角純圖示控制列 -->
   <div class="fixed top-3 left-3 z-30 flex flex-wrap items-center gap-1.5 max-w-[94vw]" style="padding-top: env(safe-area-inset-top);">
     <button onclick="openModal('modal-wallpaper')" class="px-btn" aria-label="壁紙裝潢">
       <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
@@ -150,6 +147,16 @@
         <rect x="4" y="10" width="8" height="4" fill="#FEF2F1" stroke="#4A3533" stroke-width="1"/>
       </svg>
     </button>
+    <!-- 新增：小屋背景音樂 & 白噪音控制按鈕 -->
+    <button id="btn-audio-modal" onclick="openModal('modal-audio')" class="px-btn" aria-label="背景音樂與白噪音">
+      <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="6" y="3" width="6" height="2" fill="#4A3533"/>
+        <rect x="6" y="3" width="2" height="8" fill="#4A3533"/>
+        <rect x="10" y="3" width="2" height="7" fill="#4A3533"/>
+        <rect x="3" y="9" width="5" height="4" fill="#E59AA8" stroke="#4A3533" stroke-width="1"/>
+        <rect x="8" y="8" width="4" height="4" fill="#F7D275" stroke="#4A3533" stroke-width="1"/>
+      </svg>
+    </button>
     <div class="w-px h-6 bg-[#BFA9A6]/50 mx-0.5"></div>
     <button onclick="zoomView(0.25)" class="px-btn font-black text-base text-[#4A3533]" aria-label="放大">＋</button>
     <button onclick="zoomView(-0.25)" class="px-btn font-black text-base text-[#4A3533]" aria-label="縮小">－</button>
@@ -159,7 +166,7 @@
   <!-- 底部抽屜 A：全物件方格移動與佈置系統 -->
   <div id="drawer-furn" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[94vw] max-w-lg bg-[#FEF2F1]/96 border-[#4A3533] rounded-2xl shadow-2xl p-3 z-40" style="border-width: 3px; margin-bottom: env(safe-area-inset-bottom);">
     <div class="flex items-center justify-between pb-1.5 mb-2 border-b-2 border-[#BFA9A6]">
-      <span class="font-bold text-xs text-[#4A3533]">方格佈置：點選傢俱/地毯/窗戶/相框後點擊方格或方向鍵移動</span>
+      <span class="font-bold text-xs text-[#4A3533]">方格佈置：點選傢俱/地毯/大窗/音遊小窗/相框後點擊方格或方向鍵</span>
       <div class="flex items-center gap-1 shrink-0">
         <button onclick="resetAllFurn()" class="px-2 py-1 rounded bg-[#4A3533] text-[#FEF2F1] font-bold text-[10px]">全部歸位</button>
         <button onclick="toggleFurnDrawer()" class="w-7 h-7 rounded-lg bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">✕</button>
@@ -184,6 +191,7 @@
     <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
       <button onclick="selectFurnItem('rug')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">蕾絲圓地毯</button>
       <button onclick="selectFurnItem('window')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">星河大窗戶</button>
+      <button onclick="selectFurnItem('gamewindow')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">音遊圓小窗</button>
       <button onclick="selectFurnItem('painting')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#F4DFDC] border-2 border-[#4A3533] text-xs font-bold">左牆大相框</button>
       <button onclick="addExtraFurn('nightstand')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 雕花床頭櫃</button>
       <button onclick="addExtraFurn('sofa')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] text-xs font-bold">+ 奶油大沙發</button>
@@ -388,7 +396,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 3：OC 角色設定與夢境手札（點擊書桌筆記本開啟） ==================== -->
+  <!-- ==================== 彈窗 3：OC 角色設定與夢境手札 ==================== -->
   <div id="modal-character" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-3 md:p-5 z-50">
     <div class="argyle-sheet px-modal w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="bg-[#F4DFDC] border-b-2 border-[#4A3533] px-5 py-3 flex items-center justify-between">
@@ -455,7 +463,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 4：古文解讀筆記庫 & 自繪書封陳列架（點擊書櫃開啟） ==================== -->
+  <!-- ==================== 彈窗 4：古文解讀筆記庫 & 自繪書封陳列架 ==================== -->
   <div id="modal-ancient" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-3 md:p-5 z-50">
     <div class="argyle-sheet px-modal w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="bg-[#F4DFDC] border-b-2 border-[#4A3533] px-5 py-3 flex items-center justify-between">
@@ -497,7 +505,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 5：夢境穿越世界日誌（點擊渾天儀開啟） ==================== -->
+  <!-- ==================== 彈窗 5：夢境穿越世界日誌 ==================== -->
   <div id="modal-worlds" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-3 md:p-5 z-50">
     <div class="argyle-sheet px-modal w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="bg-[#F4DFDC] border-b-2 border-[#4A3533] px-5 py-3 flex items-center justify-between">
@@ -549,7 +557,7 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗 6：棕色小熊衣櫃 & 上傳自繪小熊 ==================== -->
+  <!-- ==================== 彈窗 6：棕色小熊衣櫃 ==================== -->
   <div id="modal-bear" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="argyle-sheet px-modal w-full max-w-xl p-5 space-y-4">
       <div class="flex items-center justify-between border-b-2 border-[#BFA9A6] pb-2">
@@ -605,11 +613,145 @@
     </div>
   </div>
 
+  <!-- ==================== 彈窗 9：小屋背景音樂（隨天空切換）與白噪音混音台 ==================== -->
+  <div id="modal-audio" class="fixed inset-0 bg-[#241615]/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="argyle-sheet px-modal w-full max-w-md p-5 space-y-4 max-h-[88dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-[#BFA9A6] pb-2">
+        <h3 class="text-base font-bold text-[#4A3533]">小屋背景音樂 & 白噪音音效台</h3>
+        <button onclick="closeModal('modal-audio')" class="font-bold text-lg text-[#987470]">✕</button>
+      </div>
+
+      <!-- 1. 跟隨天空的專屬背景音樂 -->
+      <div class="bg-[#FFF9F8] border-2 border-[#4A3533] rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-[#4A3533]">天空專屬背景音樂（BGM）</div>
+            <div id="bgm-sky-label" class="text-[11px] font-bold text-[#987470]">目前天空：暮色星河八音盒</div>
+          </div>
+          <button id="btn-bgm-toggle" onclick="toggleRoomBgm()" class="px-action px-3 py-1.5 text-xs font-bold bg-[#FEF2F1] text-[#4A3533]">
+            開啟音樂
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 pt-1">
+          <button onclick="switchSkyAndBgm(0)" id="bgm-sky-0" class="py-1.5 rounded-xl border-2 text-[11px] font-bold bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]">暮色星河</button>
+          <button onclick="switchSkyAndBgm(1)" id="bgm-sky-1" class="py-1.5 rounded-xl border-2 text-[11px] font-bold bg-[#FEF2F1] border-[#BFA9A6]">靜謐星夜</button>
+          <button onclick="switchSkyAndBgm(2)" id="bgm-sky-2" class="py-1.5 rounded-xl border-2 text-[11px] font-bold bg-[#FEF2F1] border-[#BFA9A6]">晨光晴空</button>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <span class="text-[11px] font-bold text-[#987470] shrink-0">音樂音量</span>
+          <input type="range" id="inp-bgm-vol" min="0" max="1" step="0.05" value="0.5" oninput="setBgmVolume(parseFloat(this.value))" class="flex-1 accent-[#6D4E4B]">
+          <span id="lbl-bgm-vol" class="text-[11px] font-bold w-9 text-right">50%</span>
+        </div>
+      </div>
+
+      <!-- 2. 可多軌自由混音的白噪音音效 -->
+      <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#4A3533]">療癒白噪音（可多項同時混音）</span>
+          <button onclick="stopAllWhiteNoise()" class="text-[11px] font-bold text-[#987470] underline">全部靜音</button>
+        </div>
+        <div id="whitenoise-list" class="space-y-2"></div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeModal('modal-audio')" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-5 py-1.5 text-xs">完成並回到小屋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 10：星穹音律 4K 音樂節奏小遊戲（先選歌大廳 + 遊戲畫面） ==================== -->
+  <div id="modal-rhythm" class="fixed inset-0 bg-[#1B1326] hidden flex-col z-50 select-none" style="padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);">
+
+    <!-- 畫面 A：先選擇歌曲大廳介面 -->
+    <div id="rg-lobby-view" class="flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-[#231934] via-[#2D203E] to-[#1B1326] text-[#FEF2F1]">
+      <div class="px-4 py-3 bg-[#241615]/90 border-b-2 border-[#BFA9A6]/40 flex items-center justify-between">
+        <button onclick="closeRhythmGame()" class="px-3 py-1.5 rounded-xl bg-[#FEF2F1] text-[#4A3533] border-2 border-[#4A3533] font-bold text-xs active:translate-y-0.5">返回房間</button>
+        <h2 class="text-sm sm:text-base font-bold tracking-widest text-[#F7D275]">星穹音律・選曲大廳</h2>
+        <div class="w-16"></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 max-w-lg w-full mx-auto flex flex-col justify-between gap-4">
+        <div class="space-y-2.5">
+          <div class="text-xs text-[#D8C2BF] font-bold text-center">請先選擇一首天空旋律，再點擊下方按鈕進入演奏</div>
+          <div id="rg-lobby-cards" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-[#241615]/85 border-2 border-[#BFA9A6]/50 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[#BFA9A6] font-bold">目前選擇曲目：</span>
+            <span id="rg-lobby-sel-name" class="font-bold text-[#F7D275]">暮色星河圓舞曲</span>
+          </div>
+          <button onclick="enterRhythmPlay()" class="w-full py-3 rounded-xl bg-[#F7D275] text-[#4A3533] border-2 border-[#4A3533] shadow-[0_4px_0_#4A3533] font-black text-sm tracking-widest active:translate-y-0.5">
+            進入並開始演奏
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面 B：實際演奏打擊畫面 -->
+    <div id="rg-play-view" class="hidden flex-1 flex-col overflow-hidden">
+      <div class="px-3 py-2.5 bg-[#241615]/90 border-b-2 border-[#BFA9A6]/40 flex items-center justify-between gap-2 text-[#FEF2F1]">
+        <div class="flex items-center gap-1.5">
+          <button onclick="backToRhythmLobby()" class="px-2.5 py-1.5 rounded-xl bg-[#FEF2F1] text-[#4A3533] border-2 border-[#4A3533] font-bold text-xs active:translate-y-0.5">返回選曲</button>
+          <button id="rg-btn-start" onclick="startRhythmSong()" class="px-2.5 py-1.5 rounded-xl bg-[#F7D275] text-[#4A3533] border-2 border-[#4A3533] font-bold text-xs active:translate-y-0.5">重新開始</button>
+          <button id="rg-btn-pause" onclick="toggleRhythmPause()" class="px-2.5 py-1.5 rounded-xl bg-[#EBC8C4] text-[#4A3533] border-2 border-[#4A3533] font-bold text-xs active:translate-y-0.5">暫停</button>
+        </div>
+        <div class="flex items-center gap-3 text-right">
+          <div>
+            <div class="text-[10px] text-[#BFA9A6] font-bold">COMBO</div>
+            <div id="rg-combo" class="text-sm font-black text-[#F7D275]">0</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-[#BFA9A6] font-bold">SCORE</div>
+            <div id="rg-score" class="text-sm font-black tracking-wider">000000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative flex-1 w-full overflow-hidden">
+        <canvas id="rhythm-canvas" class="w-full h-full block touch-none"></canvas>
+
+        <!-- 暫停遮罩 -->
+        <div id="rg-pause-mask" class="hidden absolute inset-0 bg-[#181024]/78 backdrop-blur-xs flex-col items-center justify-center gap-3 text-[#FEF2F1]">
+          <div class="text-lg font-bold tracking-widest">演奏暫停中</div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="toggleRhythmPause()" class="px-4 py-2 rounded-xl bg-[#F7D275] text-[#4A3533] border-2 border-[#4A3533] font-bold text-xs">繼續演奏</button>
+            <button onclick="startRhythmSong()" class="px-4 py-2 rounded-xl bg-[#FEF2F1] text-[#4A3533] border-2 border-[#4A3533] font-bold text-xs">重新開始</button>
+            <button onclick="backToRhythmLobby()" class="px-4 py-2 rounded-xl bg-[#EBC8C4] text-[#4A3533] border-2 border-[#4A3533] font-bold text-xs">返回選曲</button>
+            <button onclick="closeRhythmGame()" class="px-4 py-2 rounded-xl bg-[#6D4E4B] text-[#FEF2F1] border-2 border-[#FEF2F1] font-bold text-xs">返回房間</button>
+          </div>
+        </div>
+
+        <!-- 曲終結算卡片 -->
+        <div id="rg-result-mask" class="hidden absolute inset-0 bg-[#181024]/82 backdrop-blur-xs flex-col items-center justify-center p-4">
+          <div class="argyle-sheet px-modal w-full max-w-sm p-5 text-center space-y-3">
+            <div id="rg-res-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-[#4A3533] text-xs font-black"></div>
+            <h3 id="rg-res-title" class="text-base font-bold text-[#4A3533]">演奏完成</h3>
+            <div class="bg-[#FFF9F8] border-2 border-[#BFA9A6] rounded-xl p-3 space-y-1.5">
+              <div class="text-2xl font-black text-[#4A3533]" id="rg-res-score">000000</div>
+              <div id="rg-res-newbest" class="hidden text-[11px] font-black text-[#C99B42]">✦ 刷新最高分紀錄！</div>
+              <div class="grid grid-cols-3 gap-1 pt-2 border-t border-[#EBC8C4] text-xs font-bold">
+                <div class="text-[#C99B42]">PERFECT<br><span id="rg-res-perf" class="text-sm">0</span></div>
+                <div class="text-[#6D4E4B]">GREAT<br><span id="rg-res-great" class="text-sm">0</span></div>
+                <div class="text-[#987470]">MISS<br><span id="rg-res-miss" class="text-sm">0</span></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button onclick="startRhythmSong()" class="px-action bg-[#F7D275] text-[#4A3533] font-bold px-3.5 py-2 text-xs">再玩一次</button>
+              <button onclick="backToRhythmLobby()" class="px-action bg-[#FEF2F1] text-[#4A3533] font-bold px-3.5 py-2 text-xs">返回選曲</button>
+              <button onclick="closeRhythmGame()" class="px-action bg-[#6D4E4B] text-[#FEF2F1] font-bold px-3.5 py-2 text-xs">返回房間</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ==========================================================================
        1. 2 倍超精細 2:1 等角點陣網格系統 (540×880 離屏畫布 + 72×108 高密度角色精靈)
        ========================================================================== */
-    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v8';
+    const STORAGE_KEY = 'pixel_iso_oc_room_hires_v10';
     const PIX_W = 540;
     const PIX_H = 880;
 
@@ -692,9 +834,10 @@
     };
 
     const DEFAULT_DECOR = {
-      rug:      { gx: 4.8, gy: 5.5, r: 2.7, name: '花瓣蕾絲圓地毯' },
-      window:   { gx: 7.2, gz: 3.1, name: '右牆星河大窗戶' },
-      painting: { gy: 7.4, gz: 3.2, name: '左牆雕花大相框' }
+      rug:        { gx: 4.8, gy: 5.5, r: 2.7, name: '花瓣蕾絲圓地毯' },
+      window:     { gx: 7.2, gz: 3.1, name: '右牆星河大窗戶' },
+      gamewindow: { gy: 4.8, gz: 3.3, name: '星穹音遊圓小窗' },
+      painting:   { gy: 7.8, gz: 3.2, name: '左牆雕花大相框' }
     };
 
     const STICKER_CATALOG = [
@@ -777,7 +920,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
         if (raw) {
           const p = JSON.parse(raw);
           const mergedFurn = JSON.parse(JSON.stringify(DEFAULT_FURN));
@@ -806,7 +949,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
 
@@ -858,7 +1001,7 @@
     }
 
     /* ==========================================================================
-       2. 2 倍高密度等角像素繪圖原語 (2px 結構線條，保持精緻復古質感)
+       2. 2 倍高密度等角像素繪圖原語
        ========================================================================== */
     function pxRect(x, y, w, h, col, c = pCtx) {
       c.fillStyle = col;
@@ -944,7 +1087,7 @@
     }
 
     /* ==========================================================================
-       3. 建築外殼 (540×880 高解析比例)
+       3. 建築外殼
        ========================================================================== */
     const skyThemes = [
       { top: '#433863', mid: '#A87992', bot: '#F3BFA8', tint: null },
@@ -1016,6 +1159,7 @@
       }
 
       drawWallPaintings();
+      drawMiniGameWindow();
       drawWallWindow();
     }
 
@@ -1085,6 +1229,11 @@
       const ry = Math.round(rTiles * TILE_H);
       for (let dy = -ry - 6; dy <= ry + 6; dy += 2) {
         for (let dx = -rx - 8; dx <= rx + 8; dx += 2) {
+          const px = cp.x + dx;
+          const py = cp.y + dy;
+          const g = pxToG(px, py, 0);
+          if (g.gx < 0.02 || g.gx > 9.98 || g.gy < 0.02 || g.gy > 9.98) continue;
+
           const ang = Math.atan2(dy / ry, dx / rx);
           const scallop = Math.abs(Math.sin(ang * 18)) * 0.065;
           const dist = Math.hypot(dx / rx, dy / ry);
@@ -1092,7 +1241,7 @@
             let col = PAL.pureWhite;
             if (dist > 0.94 + scallop) col = isSelected ? PAL.gold : PAL.outline;
             else if (dist > 0.84) col = PAL.blush;
-            pxRect(cp.x + dx, cp.y + dy, 2, 2, col);
+            pxRect(px, py, 2, 2, col);
           }
         }
       }
@@ -1100,7 +1249,7 @@
 
     function drawWallPaintings() {
       const pt = state.decorPos.painting || DEFAULT_DECOR.painting;
-      const gyCenter = Math.max(2.0, Math.min(8.6, pt.gy));
+      const gyCenter = Math.max(1.5, Math.min(8.8, pt.gy));
       const gzCenter = Math.max(2.3, Math.min(3.8, pt.gz));
       const gy0 = gyCenter - 1.15, gy1 = gyCenter + 1.15;
       const gz0 = gzCenter - 0.85, gz1 = gzCenter + 0.85;
@@ -1149,10 +1298,47 @@
       }
     }
 
+    function drawMiniGameWindow() {
+      const gw = state.decorPos.gamewindow || DEFAULT_DECOR.gamewindow;
+      const gyCenter = Math.max(1.2, Math.min(8.8, gw.gy));
+      const gzCenter = Math.max(2.4, Math.min(3.9, gw.gz));
+      const cp = gToPx(0.05, gyCenter, gzCenter);
+      const isSel = isFurnMode && selFurnKey === 'gamewindow';
+      const sky = skyThemes[state.skyMode || 0];
+
+      const rx = 20;
+      const ry = 24;
+      for (let dy = -ry; dy <= ry; dy += 2) {
+        for (let dx = -rx; dx <= rx; dx += 2) {
+          const projY = dy + dx * 0.5;
+          const dist = Math.hypot(dx / rx, projY / ry);
+          if (dist <= 1.0) {
+            let col = sky.mid;
+            if (projY < -ry * 0.25) col = sky.top;
+            else if (projY > ry * 0.35) col = sky.bot;
+
+            if (dist > 0.86) col = isSel ? PAL.gold : PAL.outline;
+            else if (dist > 0.74) col = PAL.gold;
+            else if (dist > 0.66) col = PAL.pureWhite;
+            else {
+              const noteBob = Math.floor(animTick / 18) % 2;
+              const ny = projY + noteBob * 2;
+              if ((Math.abs(dx + 3) <= 2 && Math.abs(ny - 3) <= 2) ||
+                  (dx === -1 && ny >= -6 && ny <= 3) ||
+                  (dx >= -1 && dx <= 4 && Math.abs(ny + 6) <= 1)) {
+                col = PAL.pureWhite;
+              }
+            }
+            pxRect(cp.x + dx, cp.y + dy, 2, 2, col);
+          }
+        }
+      }
+    }
+
     function drawWallWindow() {
       const sky = skyThemes[state.skyMode || 0];
       const winPos = state.decorPos.window || DEFAULT_DECOR.window;
-      const gxCenter = Math.max(2.2, Math.min(7.8, winPos.gx));
+      const gxCenter = Math.max(2.0, Math.min(8.0, winPos.gx));
       const gzCenter = Math.max(2.6, Math.min(3.4, winPos.gz));
       const pTL = gToPx(gxCenter - 1.6, 0.05, gzCenter + 1.3);
       const pTR = gToPx(gxCenter + 1.6, 0.05, gzCenter + 1.3);
@@ -1221,11 +1407,13 @@
     }
 
     /* ==========================================================================
-       4. 高精細等角傢俱渲染 (540×880 比例)
+       4. 高精細等角傢俱渲染
        ========================================================================== */
     function drawBookcase(f) {
-      const { gx, gy } = f;
-      const w = 1.0, d = 2.0, h = 4.1;
+      const { gx, gy, rot } = f;
+      const w = rot ? 2.0 : 1.0;
+      const d = rot ? 1.0 : 2.0;
+      const h = 4.1;
       pxIsoCuboid(gx, gy, 0, w, d, h, PAL.roseBrown, PAL.roseLight, PAL.mocha);
 
       const tL0 = gToPx(gx, gy + d, h + 0.04);
@@ -1240,39 +1428,35 @@
           { col: '#C98A95', hi: '#EBC8C4', h: 20, w: 4, band: false },
           { col: '#4A3A59', hi: '#7B6694', h: 24, w: 6, band: true },
           { col: '#D4A359', hi: '#F7D275', h: 18, w: 4, band: false },
-          { col: '#8C625E', hi: '#BFA9A6', h: 22, w: 6, band: true },
-          { col: '#5E4543', hi: '#8A6763', h: 20, w: 4, band: false, lean: true }
+          { col: '#8C625E', hi: '#BFA9A6', h: 22, w: 6, band: true }
         ],
         [
           { col: '#987470', hi: '#D8C2BF', h: 22, w: 6, band: true },
           { col: '#5C4644', hi: '#8C6E6B', h: 20, w: 4, band: false },
           { col: '#B57B84', hi: '#EBC8C4', h: 24, w: 6, band: true },
-          { col: '#4D3D63', hi: '#7D6A99', h: 20, w: 4, band: true },
-          { col: '#7A5B58', hi: '#A8827E', h: 18, w: 4, band: false }
+          { col: '#4D3D63', hi: '#7D6A99', h: 20, w: 4, band: true }
         ],
         [
           { col: '#4A3533', hi: '#7A5B58', h: 24, w: 6, band: true },
           { col: '#C99B42', hi: '#F7D275', h: 20, w: 4, band: false },
           { col: '#8A6763', hi: '#BFA9A6', h: 22, w: 6, band: true },
-          { col: '#6D4E4B', hi: '#987470', h: 20, w: 4, band: false },
-          { col: '#B87A82', hi: '#EBC8C4', h: 22, w: 6, band: true, lean: true }
+          { col: '#6D4E4B', hi: '#987470', h: 20, w: 4, band: false }
         ],
         [
           { col: '#594240', hi: '#8A6763', h: 22, w: 6, band: true },
           { col: '#7D5C58', hi: '#A6837E', h: 20, w: 4, band: false },
           { col: '#A6837E', hi: '#D8C2BF', h: 24, w: 6, band: true },
-          { col: '#6E4F4C', hi: '#987470', h: 18, w: 4, band: false },
-          { col: '#4A3533', hi: '#7A5B58', h: 22, w: 6, band: true }
+          { col: '#6E4F4C', hi: '#987470', h: 18, w: 4, band: false }
         ]
       ];
 
       for (let s = 0; s < 4; s++) {
         const zBot = 0.34 + s * 0.91;
         const zTop = zBot + 0.70;
-        const pBL = gToPx(gx + w, gy + d - 0.13, zBot);
-        const pBR = gToPx(gx + w, gy + 0.13,     zBot);
-        const pTL = gToPx(gx + w, gy + d - 0.13, zTop);
-        const pTR = gToPx(gx + w, gy + 0.13,     zTop);
+        const pBL = rot ? gToPx(gx + 0.13, gy + d, zBot) : gToPx(gx + w, gy + d - 0.13, zBot);
+        const pBR = rot ? gToPx(gx + w - 0.13, gy + d, zBot) : gToPx(gx + w, gy + 0.13, zBot);
+        const pTL = rot ? gToPx(gx + 0.13, gy + d, zTop) : gToPx(gx + w, gy + d - 0.13, zTop);
+        const pTR = rot ? gToPx(gx + w - 0.13, gy + d, zTop) : gToPx(gx + w, gy + 0.13, zTop);
 
         pCtx.save();
         pCtx.fillStyle = '#2B1B1A';
@@ -1285,73 +1469,43 @@
         pxStepLine(pBL.x, pBL.y + 2, pBR.x, pBR.y + 2, PAL.roseLight, pCtx, 2);
         pxStepLine(pBL.x, pBL.y + 4, pBR.x, pBR.y + 4, PAL.outline, pCtx, 2);
 
+        const slope = rot ? 0.5 : -0.5;
         const books = shelfSets[s];
         let curX = pBL.x + 2;
         for (let i = 0; i < books.length; i++) {
           const bk = books[i];
-          if (curX + bk.w >= pBR.x - 6) break;
-          const baseY = Math.round(pBL.y - (curX - pBL.x) * 0.5);
-
-          if (bk.lean) {
-            for (let row = 0; row < bk.h; row += 2) {
-              const slant = Math.floor(row * 0.25);
-              pxRect(curX + slant, baseY - row, bk.w, 2, row >= bk.h - 2 ? PAL.pureWhite : bk.col);
-            }
-          } else {
-            for (let dx = 0; dx < bk.w; dx += 2) {
-              const colX = curX + dx;
-              const colBaseY = baseY - Math.floor(dx * 0.5);
-              const isEdge = dx === 0;
-              pxRect(colX, colBaseY - bk.h, 2, bk.h, isEdge ? bk.hi : bk.col);
-              pxRect(colX, colBaseY - bk.h - 2, 2, 2, PAL.pureWhite);
-              if (bk.band) {
-                pxRect(colX, colBaseY - bk.h + 4, 2, 2, PAL.gold);
-                pxRect(colX, colBaseY - 6, 2, 2, PAL.gold);
-              }
+          if (curX + bk.w >= pBR.x - 4) break;
+          const baseY = Math.round(pBL.y + (curX - pBL.x) * slope);
+          for (let dx = 0; dx < bk.w; dx += 2) {
+            const colX = curX + dx;
+            const colBaseY = baseY + Math.floor(dx * slope);
+            const isEdge = dx === 0;
+            pxRect(colX, colBaseY - bk.h, 2, bk.h, isEdge ? bk.hi : bk.col);
+            pxRect(colX, colBaseY - bk.h - 2, 2, 2, PAL.pureWhite);
+            if (bk.band) {
+              pxRect(colX, colBaseY - bk.h + 4, 2, 2, PAL.gold);
+              pxRect(colX, colBaseY - 6, 2, 2, PAL.gold);
             }
           }
           curX += bk.w + 2;
-        }
-
-        if (s === 1) {
-          const pxPot = pBR.x - 8;
-          const pyPot = pBR.y - 2;
-          pxRect(pxPot, pyPot - 10, 6, 8, PAL.potionPink);
-          pxRect(pxPot, pyPot - 8, 2, 4, PAL.pureWhite);
-          pxRect(pxPot + 2, pyPot - 14, 2, 4, PAL.cream);
-          pxRect(pxPot + 2, pyPot - 16, 2, 2, PAL.goldDark);
-        }
-
-        if (s === 2 && state.customBooks && state.customBooks.length > 0) {
-          state.customBooks.forEach((bk, idx) => {
-            const im = getImg(bk.url);
-            if (im) {
-              const cx = pBL.x + 4 + idx * 12;
-              const cy = Math.round(pBL.y - (cx - pBL.x) * 0.5) - 20;
-              pCtx.drawImage(im, cx, cy, 10, 16);
-            }
-          });
         }
       }
     }
 
     function drawDesk(f) {
-      const { gx, gy } = f;
-      const w = 1.6, d = 2.6, topZ = 1.45;
+      const { gx, gy, rot } = f;
+      const w = rot ? 2.6 : 1.6;
+      const d = rot ? 1.6 : 2.6;
+      const topZ = 1.45;
 
       pxIsoCuboid(gx + 0.1,     gy + d - 0.35, 0, 0.25, 0.25, topZ - 0.15, PAL.milktea, PAL.roseBrown, PAL.mocha);
       pxIsoCuboid(gx + w - 0.35, gy + d - 0.35, 0, 0.25, 0.25, topZ - 0.15, PAL.milktea, PAL.roseBrown, PAL.mocha);
       pxIsoCuboid(gx + 0.1,     gy + 0.1,      0, 0.25, 0.25, topZ - 0.15, PAL.milktea, PAL.roseBrown, PAL.mocha);
-      pxIsoCuboid(gx + 0.12,    gy + 0.15,     0.15, w - 0.25, 0.85, topZ - 0.3, PAL.roseBrown, PAL.roseLight, PAL.mocha);
-
-      const dMid = gToPx(gx + w - 0.13, gy + 0.57, 0.5);
-      pxRect(dMid.x, dMid.y - 10, 4, 2, PAL.gold);
-      pxRect(dMid.x, dMid.y,      4, 2, PAL.gold);
-      pxRect(dMid.x, dMid.y + 10, 4, 2, PAL.gold);
+      pxIsoCuboid(gx + w - 0.35, gy + 0.1,      0, 0.25, 0.25, topZ - 0.15, PAL.milktea, PAL.roseBrown, PAL.mocha);
+      pxIsoCuboid(gx + 0.12,    gy + 0.15,     0.15, Math.min(1.2, w - 0.25), Math.min(0.85, d - 0.25), topZ - 0.3, PAL.roseBrown, PAL.roseLight, PAL.mocha);
 
       pxIsoCuboid(gx, gy, topZ - 0.16, w, d, 0.16, PAL.roseLight, PAL.roseBrown, PAL.milktea);
 
-      // 1. 暖光小檯燈
       const lp = gToPx(gx + 0.45, gy + 0.45, topZ);
       const lTheme = lampThemes[state.lampMode || 0];
       pCtx.save();
@@ -1367,30 +1521,17 @@
       pxRect(lp.x - 6, lp.y - 24, 14, 10, state.lampMode === 2 ? PAL.milktea : PAL.gold);
       pxRect(lp.x - 4, lp.y - 26, 10, 2, PAL.pureWhite);
 
-      // 2. 攤開的角色設定筆記本
-      pxIsoTileRect(gx + 0.44, gy + 1.10, topZ + 0.01, 0.72, 0.90, PAL.goldDark, PAL.outline);
-      pxIsoTileRect(gx + 0.48, gy + 1.14, topZ + 0.02, 0.64, 0.82, PAL.pureWhite, PAL.outline);
-      const bkMid0 = gToPx(gx + 0.48, gy + 1.55, topZ + 0.02);
-      const bkMid1 = gToPx(gx + 1.12, gy + 1.55, topZ + 0.02);
-      pxStepLine(bkMid0.x, bkMid0.y, bkMid1.x, bkMid1.y, PAL.milktea, pCtx, 2);
-      const ln1 = gToPx(gx + 0.64, gy + 1.26, topZ + 0.02);
-      const ln2 = gToPx(gx + 0.64, gy + 1.46, topZ + 0.02);
-      pxStepLine(ln1.x, ln1.y, ln2.x, ln2.y, PAL.roseBrown, pCtx, 2);
-      const ln3 = gToPx(gx + 0.84, gy + 1.64, topZ + 0.02);
-      const ln4 = gToPx(gx + 0.84, gy + 1.84, topZ + 0.02);
-      pxStepLine(ln3.x, ln3.y, ln4.x, ln4.y, PAL.roseBrown, pCtx, 2);
+      const nbGx = rot ? gx + 1.05 : gx + 0.44;
+      const nbGy = rot ? gy + 0.44 : gy + 1.10;
+      const nbW = rot ? 0.90 : 0.72;
+      const nbD = rot ? 0.72 : 0.90;
+      pxIsoTileRect(nbGx, nbGy, topZ + 0.01, nbW, nbD, PAL.goldDark, PAL.outline);
+      pxIsoTileRect(nbGx + 0.04, nbGy + 0.04, topZ + 0.02, nbW - 0.08, nbD - 0.08, PAL.pureWhite, PAL.outline);
 
-      // 3. 熱可可杯
-      const cp = gToPx(gx + 1.15, gy + 0.55, topZ);
-      pxRect(cp.x - 4, cp.y - 8, 8, 8, PAL.pureWhite);
-      pxRect(cp.x - 2, cp.y - 8, 4, 2, PAL.mocha);
-      const steam = Math.floor(animTick / 18) % 2;
-      pxRect(cp.x - 2, cp.y - 14 - steam * 2, 2, 4, PAL.pureWhite);
-
-      // 4. 絲帶手工巧克力占卜禮盒
-      const chGx = gx + 0.45, chGy = gy + 2.02;
-      pxIsoCuboid(chGx, chGy, topZ, 0.52, 0.44, 0.14, PAL.sunsetPink, PAL.mocha, PAL.outline);
-      const chTop = gToPx(chGx + 0.26, chGy + 0.22, topZ + 0.14);
+      const chGx = rot ? gx + 2.02 : gx + 0.45;
+      const chGy = rot ? gy + 0.45 : gy + 2.02;
+      pxIsoCuboid(chGx, chGy, topZ, 0.48, 0.44, 0.14, PAL.sunsetPink, PAL.mocha, PAL.outline);
+      const chTop = gToPx(chGx + 0.24, chGy + 0.22, topZ + 0.14);
       pxRect(chTop.x - 2, chTop.y - 2, 6, 4, PAL.gold);
       pxRect(chTop.x,     chTop.y - 4, 2, 6, PAL.pureWhite);
     }
@@ -1456,42 +1597,47 @@
     }
 
     function drawBed(f) {
-      const { gx, gy } = f;
-      const w = 2.7, d = 3.9, matZ = 0.95;
+      const { gx, gy, rot } = f;
+      const w = rot ? 3.9 : 2.7;
+      const d = rot ? 2.7 : 3.9;
+      const matZ = 0.95;
 
-      pxIsoCuboid(gx, gy, 0, w, 0.25, 1.65, PAL.roseLight, PAL.roseBrown, PAL.mocha);
-      const postL = gToPx(gx, gy + 0.12, 1.85);
-      const postR = gToPx(gx + w, gy + 0.12, 1.85);
-      pxRect(postL.x - 2, postL.y, 6, 8, PAL.milktea);
-      pxRect(postR.x - 2, postR.y, 6, 8, PAL.mocha);
+      if (!rot) {
+        pxIsoCuboid(gx, gy, 0, w, 0.25, 1.65, PAL.roseLight, PAL.roseBrown, PAL.mocha);
+        const postL = gToPx(gx, gy + 0.12, 1.85);
+        const postR = gToPx(gx + w, gy + 0.12, 1.85);
+        pxRect(postL.x - 2, postL.y, 6, 8, PAL.milktea);
+        pxRect(postR.x - 2, postR.y, 6, 8, PAL.mocha);
 
-      pxIsoCuboid(gx, gy + 0.25, 0, w, d - 0.25, matZ - 0.22, PAL.cream, PAL.pureWhite, PAL.blush);
-      const rufflePts = [
-        gToPx(gx, gy + d, 0.25), gToPx(gx + w, gy + d, 0.25),
-        gToPx(gx + w, gy + d, 0.25), gToPx(gx + w, gy + 0.25, 0.25)
-      ];
-      for (let seg = 0; seg < 2; seg++) {
-        const a = rufflePts[seg * 2], b = rufflePts[seg * 2 + 1];
-        const steps = Math.max(1, Math.abs(b.x - a.x) / 2);
-        for (let i = 0; i <= steps; i++) {
-          const rx = Math.round(a.x + (b.x - a.x) * (i / steps));
-          const ry = Math.round(a.y + (b.y - a.y) * (i / steps));
-          const drop = (i % 4 < 2) ? 6 : 4;
-          pxRect(rx, ry, 2, drop, PAL.pureWhite);
-          pxRect(rx, ry + drop, 2, 2, PAL.outline);
-        }
+        pxIsoCuboid(gx, gy + 0.25, 0, w, d - 0.25, matZ - 0.22, PAL.cream, PAL.pureWhite, PAL.blush);
+        pxIsoCuboid(gx + 0.06, gy + 0.28, matZ - 0.22, w - 0.12, d - 0.34, 0.24, PAL.pureWhite, PAL.cream, PAL.blush);
+        pxIsoCuboid(gx + 0.22, gy + 0.42, matZ + 0.02, 1.05, 0.72, 0.20, PAL.pureWhite, PAL.cream, PAL.blush);
+        pxIsoCuboid(gx + 1.42, gy + 0.42, matZ + 0.02, 1.05, 0.72, 0.20, PAL.cream, PAL.blush, PAL.roseLight);
+
+        pxIsoCuboid(gx + 0.04, gy + 1.25, matZ + 0.02, w - 0.08, d - 1.28, 0.24, PAL.roseBrown, PAL.roseLight, PAL.milktea);
+        pxIsoTileRect(gx + 0.04, gy + 1.25, matZ + 0.27, w - 0.08, 0.42, PAL.pureWhite, PAL.outline);
+        pxIsoTileRect(gx + 0.04, gy + 2.35, matZ + 0.27, w - 0.08, 0.45, PAL.sunsetPink, null);
+      } else {
+        pxIsoCuboid(gx, gy, 0, 0.25, d, 1.65, PAL.roseLight, PAL.roseBrown, PAL.mocha);
+        const postL = gToPx(gx + 0.12, gy + d, 1.85);
+        const postR = gToPx(gx + 0.12, gy, 1.85);
+        pxRect(postL.x - 2, postL.y, 6, 8, PAL.milktea);
+        pxRect(postR.x - 2, postR.y, 6, 8, PAL.mocha);
+
+        pxIsoCuboid(gx + 0.25, gy, 0, w - 0.25, d, matZ - 0.22, PAL.cream, PAL.pureWhite, PAL.blush);
+        pxIsoCuboid(gx + 0.28, gy + 0.06, matZ - 0.22, w - 0.34, d - 0.12, 0.24, PAL.pureWhite, PAL.cream, PAL.blush);
+        pxIsoCuboid(gx + 0.42, gy + 0.22, matZ + 0.02, 0.72, 1.05, 0.20, PAL.pureWhite, PAL.cream, PAL.blush);
+        pxIsoCuboid(gx + 0.42, gy + 1.42, matZ + 0.02, 0.72, 1.05, 0.20, PAL.cream, PAL.blush, PAL.roseLight);
+
+        pxIsoCuboid(gx + 1.25, gy + 0.04, matZ + 0.02, w - 1.28, d - 0.08, 0.24, PAL.roseBrown, PAL.roseLight, PAL.milktea);
+        pxIsoTileRect(gx + 1.25, gy + 0.04, matZ + 0.27, 0.42, d - 0.08, PAL.pureWhite, PAL.outline);
+        pxIsoTileRect(gx + 2.35, gy + 0.04, matZ + 0.27, 0.45, d - 0.08, PAL.sunsetPink, null);
       }
 
-      pxIsoCuboid(gx + 0.06, gy + 0.28, matZ - 0.22, w - 0.12, d - 0.34, 0.24, PAL.pureWhite, PAL.cream, PAL.blush);
-      pxIsoCuboid(gx + 0.22, gy + 0.42, matZ + 0.02, 1.05, 0.72, 0.20, PAL.pureWhite, PAL.cream, PAL.blush);
-      pxIsoCuboid(gx + 1.42, gy + 0.42, matZ + 0.02, 1.05, 0.72, 0.20, PAL.cream, PAL.blush, PAL.roseLight);
-
-      pxIsoCuboid(gx + 0.04, gy + 1.25, matZ + 0.02, w - 0.08, d - 1.28, 0.24, PAL.roseBrown, PAL.roseLight, PAL.milktea);
-      pxIsoTileRect(gx + 0.04, gy + 1.25, matZ + 0.27, w - 0.08, 0.42, PAL.pureWhite, PAL.outline);
-      pxIsoTileRect(gx + 0.04, gy + 2.35, matZ + 0.27, w - 0.08, 0.45, PAL.sunsetPink, null);
-
       if (!avatar.sleeping) {
-        const bp = gToPx(gx + 2.02, gy + 0.92, matZ + 0.22);
+        const bp = rot
+          ? gToPx(gx + 0.92, gy + 2.02, matZ + 0.22)
+          : gToPx(gx + 2.02, gy + 0.92, matZ + 0.22);
         const customBear = state.customBears.find(b => b.id === state.selectedBearId);
         if (customBear) {
           const im = getImg(customBear.url);
@@ -1500,14 +1646,15 @@
           drawPixelBear(bp.x, bp.y, state.selectedBearId);
         }
       } else {
-        drawSleepingGirlOnBed(gx, gy, matZ);
+        drawSleepingGirlOnBed(gx, gy, matZ, rot);
       }
     }
 
-    // 高精細 1px 細節「低頭閉眼緊抱垂耳小熊打盹」姿態（與你提供的參考圖完全一致）
-    function drawSleepingGirlOnBed(bedGx, bedGy, matZ) {
+    function drawSleepingGirlOnBed(bedGx, bedGy, matZ, rot = 0) {
       const av = state.avatar;
-      const sitP = gToPx(bedGx + 1.15, bedGy + 1.22, matZ + 0.28);
+      const sitP = rot
+        ? gToPx(bedGx + 1.22, bedGy + 1.15, matZ + 0.28)
+        : gToPx(bedGx + 1.15, bedGy + 1.22, matZ + 0.28);
       const bob = Math.floor(animTick / 32) % 2;
 
       if (av.customSleepUrl) {
@@ -1527,50 +1674,41 @@
         const cx = sitP.x;
         const cy = sitP.y - 4 - bob;
 
-        // 1. 層次蓬鬆大波浪捲髮披散在床面兩側
         pxRect(cx - 22, cy - 22, 44, 30, PAL.outline);
         pxRect(cx - 20, cy - 20, 40, 26, hMain);
         pxRect(cx - 16, cy - 22, 32, 3, hLight);
-        // 左側螺旋大波浪髮捲
         pxRect(cx - 25, cy - 10, 8, 24, PAL.outline);
         pxRect(cx - 24, cy - 8, 6, 20, hMain);
         pxRect(cx - 23, cy + 4, 5, 8, av.gradientMode !== 'none' ? hTip : hDark);
         pxRect(cx - 22, cy - 4, 2, 12, hLight);
-        // 右側螺旋大波浪髮捲
         pxRect(cx + 17, cy - 10, 8, 24, PAL.outline);
         pxRect(cx + 18, cy - 8, 6, 20, hMain);
         pxRect(cx + 18, cy + 4, 5, 8, av.gradientMode !== 'none' ? hTip : hDark);
         pxRect(cx + 20, cy - 4, 2, 12, hLight);
 
-        // 右後側大白緞帶與星辰珠鍊
         if (av.starPin !== false) {
           pxRect(cx + 15, cy - 17, 7, 5, PAL.pureWhite);
           pxRect(cx + 16, cy - 16, 5, 3, PAL.blush);
           pxRect(cx + 18, cy - 12, 2, 6, PAL.pureWhite);
         }
 
-        // 2. 多層蛋糕荷葉邊蓬蓬裙擺
         pxRect(cx - 19, cy + 4, 38, 17, PAL.outline);
         pxRect(cx - 18, cy + 5, 36, 15, oMain);
         pxRect(cx - 18, cy + 10, 36, 2, oShadow);
         pxRect(cx - 18, cy + 15, 36, 2, oShadow);
         pxRect(cx - 19, cy + 18, 38, 2, PAL.pureWhite);
-        // 裙擺點綴黑絲帶小蝴蝶結
         pxRect(cx - 13, cy + 12, 5, 3, rCol);
         pxRect(cx + 8,  cy + 12, 5, 3, rCol);
 
-        // 3. 低頭甜睡的精緻臉龐、八字空氣瀏海、彎彎閉眼長睫毛
         pxRect(cx - 11, cy - 14, 22, 17, PAL.outline);
         pxRect(cx - 10, cy - 13, 20, 15, PAL.skin);
         pxRect(cx - 10, cy,      20, 2, PAL.skinShadow);
-        // 空氣八字瀏海與天使高光
         pxRect(cx - 11, cy - 16, 22, 6, hMain);
         pxRect(cx - 8,  cy - 14, 16, 2, hLight);
         pxRect(cx - 10, cy - 10, 5, 6, hMain);
         pxRect(cx - 4,  cy - 10, 3, 4, hDark);
         pxRect(cx + 1,  cy - 10, 3, 4, hMain);
         pxRect(cx + 5,  cy - 10, 5, 6, hMain);
-        // 閉眼長睫毛與腮紅
         pxRect(cx - 8, cy - 4, 6, 1, PAL.outline);
         pxRect(cx - 9, cy - 5, 2, 1, PAL.outline);
         pxRect(cx + 2, cy - 4, 6, 1, PAL.outline);
@@ -1578,26 +1716,21 @@
         pxRect(cx - 9, cy - 2, 4, 2, '#F29EB0');
         pxRect(cx + 5, cy - 2, 4, 2, '#F29EB0');
 
-        // 4. 懷裡緊緊抱著戴黑緞帶的軟綿綿垂耳玩偶
         pxRect(cx - 9, cy + 2, 18, 15, PAL.outline);
         pxRect(cx - 8, cy + 3, 16, 13, PAL.cream);
         pxRect(cx - 7, cy + 4, 14, 11, PAL.pureWhite);
-        // 垂耳
         pxRect(cx - 11, cy + 4, 3, 7, PAL.outline);
         pxRect(cx - 10, cy + 5, 2, 5, PAL.blush);
         pxRect(cx + 8,  cy + 4, 3, 7, PAL.outline);
         pxRect(cx + 8,  cy + 5, 2, 5, PAL.blush);
-        // 玩偶小黑眼睛與胸口黑緞帶蝴蝶結
         pxRect(cx - 4, cy + 6, 2, 2, PAL.outline);
         pxRect(cx + 2, cy + 6, 2, 2, PAL.outline);
         pxRect(cx - 4, cy + 10, 8, 3, rCol);
         pxRect(cx - 1, cy + 9,  2, 5, rCol);
-        // 少女雙手抱住玩偶
         pxRect(cx - 11, cy + 8, 4, 5, PAL.skin);
         pxRect(cx + 7,  cy + 8, 4, 5, PAL.skin);
       }
 
-      // 5. 飄浮像素愛心與 zZ
       const zFloat = Math.floor(animTick / 14) % 3;
       const hx = sitP.x - 24;
       const hy = sitP.y - 30 - zFloat * 4;
@@ -1637,7 +1770,7 @@
     }
 
     function drawExtraFurniture(ef) {
-      const { gx, gy, kind } = ef;
+      const { gx, gy, kind, rot } = ef;
       if (kind === 'nightstand') {
         pxIsoCuboid(gx + 0.08, gy + 0.08, 0, 0.85, 0.85, 0.92, PAL.roseLight, PAL.roseBrown, PAL.mocha);
         pxIsoCuboid(gx + 0.04, gy + 0.04, 0.92, 0.93, 0.93, 0.14, PAL.pureWhite, PAL.cream, PAL.blush);
@@ -1647,33 +1780,20 @@
         pxRect(cP.x - 2, cP.y - 6, 6, 6, PAL.sunsetPink);
         pxRect(cP.x,     cP.y - 10, 2, 4, PAL.gold);
       } else if (kind === 'sofa' || kind === 'beanbag') {
-        const w = 1.65, d = 2.25;
+        const w = rot ? 2.25 : 1.65;
+        const d = rot ? 1.65 : 2.25;
         pxIsoCuboid(gx + 0.08, gy + 0.08, 0, w - 0.16, d - 0.16, 0.16, PAL.milktea, PAL.mocha, PAL.outline);
-        pxIsoCuboid(gx + 0.08, gy + 0.02, 0.16, w - 0.12, 0.28, 0.50, PAL.pureWhite, PAL.cream, PAL.blush);
-        pxIsoCuboid(gx + 0.06, gy + 0.26, 0.16, 0.36, d - 0.52, 0.88, PAL.pureWhite, PAL.cream, PAL.blush);
-        [0.72, 1.12, 1.52].forEach(offY => {
-          const tp = gToPx(gx + 0.42, gy + offY, 0.78);
-          pxRect(tp.x - 2, tp.y, 6, 2, PAL.roseBrown);
-          pxRect(tp.x, tp.y - 2, 2, 6, PAL.roseBrown);
-        });
-        pxIsoCuboid(gx + 0.40, gy + 0.26, 0.16, w - 0.52, d - 0.52, 0.28, PAL.pureWhite, PAL.cream, PAL.blush);
-        const mid0 = gToPx(gx + 0.40, gy + d * 0.5, 0.45);
-        const mid1 = gToPx(gx + w - 0.12, gy + d * 0.5, 0.45);
-        pxStepLine(mid0.x, mid0.y, mid1.x, mid1.y, PAL.roseLight, pCtx, 2);
-        const fA = gToPx(gx + w - 0.12, gy + d - 0.28, 0.40);
-        const fB = gToPx(gx + w - 0.12, gy + 0.28,     0.40);
-        const span = Math.max(1, (fB.x - fA.x) / 2);
-        for (let i = 0; i <= span; i++) {
-          const lx = fA.x + i * 2;
-          const ly = Math.round(fA.y - i);
-          const drop = (i % 4 < 2) ? 6 : 4;
-          pxRect(lx, ly, 2, drop, PAL.pureWhite);
-          pxRect(lx, ly + drop, 2, 2, PAL.milktea);
+        if (!rot) {
+          pxIsoCuboid(gx + 0.08, gy + 0.02, 0.16, w - 0.12, 0.28, 0.50, PAL.pureWhite, PAL.cream, PAL.blush);
+          pxIsoCuboid(gx + 0.06, gy + 0.26, 0.16, 0.36, d - 0.52, 0.88, PAL.pureWhite, PAL.cream, PAL.blush);
+          pxIsoCuboid(gx + 0.40, gy + 0.26, 0.16, w - 0.52, d - 0.52, 0.28, PAL.pureWhite, PAL.cream, PAL.blush);
+          pxIsoCuboid(gx + 0.08, gy + d - 0.30, 0.16, w - 0.12, 0.28, 0.50, PAL.pureWhite, PAL.cream, PAL.blush);
+        } else {
+          pxIsoCuboid(gx + 0.02, gy + 0.08, 0.16, 0.28, d - 0.12, 0.50, PAL.pureWhite, PAL.cream, PAL.blush);
+          pxIsoCuboid(gx + 0.26, gy + 0.06, 0.16, w - 0.52, 0.36, 0.88, PAL.pureWhite, PAL.cream, PAL.blush);
+          pxIsoCuboid(gx + 0.26, gy + 0.40, 0.16, w - 0.52, d - 0.52, 0.28, PAL.pureWhite, PAL.cream, PAL.blush);
+          pxIsoCuboid(gx + w - 0.30, gy + 0.08, 0.16, 0.28, d - 0.12, 0.50, PAL.pureWhite, PAL.cream, PAL.blush);
         }
-        pxIsoCuboid(gx + 0.08, gy + d - 0.30, 0.16, w - 0.12, 0.28, 0.50, PAL.pureWhite, PAL.cream, PAL.blush);
-        const armFront = gToPx(gx + w - 0.04, gy + d - 0.16, 0.42);
-        pxRect(armFront.x - 4, armFront.y - 2, 6, 6, PAL.roseBrown);
-        pxRect(armFront.x - 2, armFront.y,     2, 2, PAL.sunsetPink);
       } else if (kind === 'teatable') {
         const cp = gToPx(gx + 0.6, gy + 0.6, 0);
         const tp = gToPx(gx + 0.6, gy + 0.6, 0.72);
@@ -1718,7 +1838,6 @@
 
     /* ==========================================================================
        5. 72×108 超精細日系洛麗塔少女點陣立繪渲染器
-          （大波浪螺旋捲髮 + 星辰珠鍊白緞帶 + 三層蛋糕荷葉邊黑緞帶洋裝 + 灰紫漸層眼眸）
        ========================================================================== */
     function shadeHex(hex, amt) {
       let c = hex.replace('#', '');
@@ -1747,7 +1866,6 @@
       const hTip = av.tipColor || '#998284';
       const oMain = av.outfitColor || '#F5ECEB';
       const oShadow = shadeHex(oMain, -20);
-      const oDeep = shadeHex(oMain, -38);
       const rCol = av.ribbonColor || '#4A3E42';
       const rDark = shadeHex(rCol, -20);
       const eyeCol = av.eyeColor || '#7A7285';
@@ -1760,7 +1878,6 @@
       const blink = (tick % 160) > 153;
       const sway = walkPhase !== 0 ? Math.round(Math.sin(walkPhase) * 2) : (Math.floor(tick / 38) % 2);
 
-      // 小蝴蝶結輔助函式
       const drawMiniBow = (bx, by, col, darkCol, hasTails = true) => {
         p(bx - 4, by, 3, 3, darkCol);
         p(bx - 3, by + 1, 2, 2, col);
@@ -1774,13 +1891,10 @@
         }
       };
 
-      // 1. 華麗多股大波浪捲髮後層（參考圖同款螺旋捲度與空氣感髮絲）
       if (av.hairstyle === 'longwave') {
-        // 寬幅主後髮輪廓
         p(13, 18, 46, 62, PAL.outline);
         p(14, 19, 44, 60, hMain);
         p(16, 22, 40, 54, hDark);
-        // 左側螺旋大波浪髮束 (3段波浪起伏)
         p(9 - sway,  26, 9, 20, PAL.outline);
         p(10 - sway, 27, 7, 18, hMain);
         p(11 - sway, 30, 3, 12, hLight);
@@ -1792,7 +1906,6 @@
         p(12 - sway, 78, 5, 8, PAL.outline);
         p(13 - sway, 79, 3, 6, av.gradientMode !== 'none' ? hTip : hDark);
 
-        // 右側螺旋大波浪髮束
         p(54 + sway, 26, 9, 20, PAL.outline);
         p(55 + sway, 27, 7, 18, hMain);
         p(58 + sway, 30, 3, 12, hLight);
@@ -1804,7 +1917,6 @@
         p(55 + sway, 78, 5, 8, PAL.outline);
         p(56 + sway, 79, 3, 6, av.gradientMode !== 'none' ? hTip : hDark);
 
-        // 髮尾柔和漸變
         if (av.gradientMode !== 'none') {
           p(15, 64, 42, 14, hTip);
         }
@@ -1830,7 +1942,6 @@
         if (av.gradientMode !== 'none') p(15, 48, 42, 10, hTip);
       }
 
-      // 2. 腿部、花邊短襪小蝴蝶結與瑪莉珍小皮鞋
       const stepL = walkPhase !== 0 ? Math.round(Math.sin(walkPhase) * 3) : 0;
       const stepR = -stepL;
       if (isSitting) {
@@ -1839,17 +1950,14 @@
         p(24, 92, 10, 6, PAL.outline); p(26, 93, 6, 2, PAL.pureWhite);
         p(38, 92, 10, 6, PAL.outline); p(40, 93, 6, 2, PAL.pureWhite);
       } else {
-        // 雙腿
         p(26, 82 + stepL, 7, 10, PAL.skin);
         p(39, 82 + stepR, 7, 10, PAL.skin);
-        // 白色蕾絲短襪與側邊小黑蝴蝶結
         p(25, 90 + stepL, 9, 8, PAL.outline);
         p(26, 91 + stepL, 7, 6, PAL.pureWhite);
         p(24, 90 + stepL, 3, 2, rDark);
         p(38, 90 + stepR, 9, 8, PAL.outline);
         p(39, 91 + stepR, 7, 6, PAL.pureWhite);
         p(45, 90 + stepR, 3, 2, rDark);
-        // 瑪莉珍鞋
         p(24, 97 + stepL, 10, 6, PAL.outline);
         p(25, 98 + stepL, 8, 4, rDark);
         p(27, 98 + stepL, 4, 1, PAL.pureWhite);
@@ -1858,46 +1966,37 @@
         p(41, 98 + stepR, 4, 1, PAL.pureWhite);
       }
 
-      // 3. 三層蛋糕荷葉邊黑緞帶洛麗塔洋裝
-      // 上身與立領
       p(24, 54, 24, 16, PAL.outline);
       p(25, 55, 22, 14, oMain);
       p(29, 52, 14, 4, PAL.pureWhite);
       p(31, 53, 10, 2, PAL.skin);
 
-      // 兩側泡泡公主袖與荷葉袖口
       p(18, 56, 7, 13, PAL.outline);
       p(19, 57, 5, 11, oMain);
       p(18, 67, 7, 3, PAL.pureWhite);
       p(47, 56, 7, 13, PAL.outline);
       p(48, 57, 5, 11, oMain);
       p(47, 67, 7, 3, PAL.pureWhite);
-      // 露出的小手
       p(19, 70, 4, 4, PAL.skin);
       p(49, 70, 4, 4, PAL.skin);
 
       if (av.outfit === 'lolita') {
-        // 第一層蓬蓬荷葉裙 (y: 67..74)
         p(20, 67, 32, 8, PAL.outline);
         p(21, 68, 30, 6, oMain);
         for (let fx = 21; fx < 50; fx += 4) p(fx, 72, 2, 2, oShadow);
-        // 第二層蛋糕荷葉裙 (y: 73..80)
         p(18, 73, 36, 8, PAL.outline);
         p(19, 74, 34, 6, oMain);
         for (let fx = 19; fx < 52; fx += 4) p(fx, 78, 2, 2, oShadow);
-        // 第三層底擺百褶荷葉裙 (y: 79..86)
         p(16, 79, 40, 8, PAL.outline);
         p(17, 80, 38, 6, oMain);
         for (let fx = 17; fx < 54; fx += 4) p(fx, 84, 2, 2, PAL.pureWhite);
 
-        // 領口寶石大黑緞帶蝴蝶結（長垂帶）
         drawMiniBow(35, 56, rCol, rDark, false);
         p(34, 56, 3, 3, '#6C6685');
         p(35, 57, 1, 1, PAL.pureWhite);
         p(33, 59, 2, 11, rDark);
         p(37, 59, 2, 11, rDark);
 
-        // 裙身點綴多枚立體黑絲帶蝴蝶結（參考圖同款左右對稱分布）
         drawMiniBow(26, 68, rCol, rDark, true);
         drawMiniBow(44, 68, rCol, rDark, true);
         drawMiniBow(22, 75, rCol, rDark, true);
@@ -1916,13 +2015,11 @@
         drawMiniBow(35, 68, rCol, rDark, true);
       }
 
-      // 4. 精緻頭部與灰紫漸層半垂日系大眼
       p(19, 20, 34, 32, PAL.outline);
       p(20, 21, 32, 30, PAL.skin);
       p(21, 48, 30, 3, PAL.skinShadow);
 
       if (!blink) {
-        // 左眼（帶雙層睫毛、深瞳仁、灰紫漸層虹膜與雙高光）
         p(22, 35, 10, 9, PAL.outline);
         p(21, 36, 1, 2, PAL.outline);
         p(23, 36, 8, 7, PAL.pureWhite);
@@ -1933,7 +2030,6 @@
         p(28, 40, 1, 1, PAL.pureWhite);
         p(22, 35, 10, 2, PAL.outline);
 
-        // 右眼
         p(40, 35, 10, 9, PAL.outline);
         p(50, 36, 1, 2, PAL.outline);
         p(41, 36, 8, 7, PAL.pureWhite);
@@ -1948,12 +2044,10 @@
         p(40, 40, 10, 2, PAL.outline);
       }
 
-      // 柔和腮紅與小巧櫻桃唇
       p(21, 44, 4, 2, '#F29EB0');
       p(47, 44, 4, 2, '#F29EB0');
       p(34, 46, 4, 2, '#D98A96');
 
-      // 5. 頭頂蓬鬆髮冠、天使光環高光與細膩空氣瀏海
       p(16, 10, 40, 18, PAL.outline);
       p(17, 11, 38, 16, hMain);
       p(22, 17, 28, 2, hLight);
@@ -1974,24 +2068,19 @@
         p(49, 26, 4, 22, hTip);
       }
 
-      // 6. 頭側大白蝴蝶結 ＋ 四芒星與垂墜珍珠鍊頭飾（參考圖標誌性細節）
       if (av.starPin !== false) {
-        // 頭側白緞帶蝴蝶結
         p(51, 16, 8, 6, PAL.outline);
         p(52, 17, 6, 4, PAL.pureWhite);
         p(53, 22, 4, 9, PAL.pureWhite);
         p(55, 23, 2, 10, PAL.blush);
-        // 閃亮四芒星髮夾
         p(49, 21, 2, 8, PAL.pureWhite);
         p(46, 24, 8, 2, PAL.pureWhite);
         p(48, 23, 4, 4, PAL.cream);
-        // 垂墜細珍珠鍊
         p(51, 29, 1, 2, PAL.pureWhite);
         p(52, 32, 1, 2, PAL.pureWhite);
         p(53, 35, 1, 2, PAL.pureWhite);
       }
 
-      // 7. 懷裡抱著軟綿綿垂耳玩偶（可勾選切換）
       if (av.holdBear) {
         p(28, 62, 16, 15, PAL.outline);
         p(29, 63, 14, 13, PAL.pureWhite);
@@ -2102,7 +2191,263 @@
     }
 
     /* ==========================================================================
-       7. 主渲染迴圈（快速移動 + 10 秒自動待機 + 全室光影）
+       7. 小屋背景音樂（隨天空切換）與多軌白噪音引擎
+       ========================================================================== */
+    const roomAudio = {
+      ctx: null,
+      bgmEnabled: false,
+      bgmVol: 0.5,
+      bgmTimer: null,
+      bgmStep: 0,
+      wnEnabled: { rain: false, wind: false, fire: false, wave: false },
+      wnVol: { rain: 0.45, wind: 0.40, fire: 0.45, wave: 0.45 },
+      wnNodes: {}
+    };
+
+    const SKY_BGM_DATA = [
+      {
+        label: '目前天空：暮色星河八音盒',
+        type: 'sine',
+        tempoMs: 420,
+        seq: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0]
+      },
+      {
+        label: '目前天空：靜謐星夜鋼琴曲',
+        type: 'sine',
+        tempoMs: 520,
+        seq: [440.00, 523.25, 659.25, 987.77, 880.00, 659.25, 523.25, 0, 392.00, 493.88, 587.33, 880.00, 783.99, 587.33, 493.88, 0]
+      },
+      {
+        label: '目前天空：晨光晴空木琴謠',
+        type: 'triangle',
+        tempoMs: 360,
+        seq: [523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 783.99, 587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 523.25, 0]
+      }
+    ];
+
+    const WN_CATALOG = [
+      { id: 'rain', name: '窗外細雨沙沙聲', desc: '柔和粉紅噪音濾波雨滴' },
+      { id: 'wind', name: '林間微風與夜鳴', desc: '輕柔晚風起伏環境音' },
+      { id: 'fire', name: '暖爐炭火微光聲', desc: '低頻溫暖壁爐白噪音' },
+      { id: 'wave', name: '星夜海岸潮汐聲', desc: '緩慢規律的海浪漲退聲' }
+    ];
+
+    function ensureRoomAudioCtx() {
+      if (!roomAudio.ctx) {
+        roomAudio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (roomAudio.ctx.state === 'suspended') {
+        roomAudio.ctx.resume();
+      }
+      return roomAudio.ctx;
+    }
+
+    function playBgmStep() {
+      if (!roomAudio.bgmEnabled || (rgState && rgState.inPlay)) return;
+      const skyId = (state.skyMode || 0) % 3;
+      const bgm = SKY_BGM_DATA[skyId];
+      const freq = bgm.seq[roomAudio.bgmStep % bgm.seq.length];
+      roomAudio.bgmStep++;
+      if (freq > 0 && roomAudio.bgmVol > 0.01) {
+        try {
+          const ctx = ensureRoomAudioCtx();
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = bgm.type;
+          osc.frequency.setValueAtTime(freq, now);
+          const peak = 0.085 * roomAudio.bgmVol;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.78);
+        } catch (e) {}
+      }
+    }
+
+    function restartBgmTimer() {
+      if (roomAudio.bgmTimer) {
+        clearInterval(roomAudio.bgmTimer);
+        roomAudio.bgmTimer = null;
+      }
+      if (roomAudio.bgmEnabled) {
+        const skyId = (state.skyMode || 0) % 3;
+        playBgmStep();
+        roomAudio.bgmTimer = setInterval(playBgmStep, SKY_BGM_DATA[skyId].tempoMs);
+      }
+    }
+
+    function toggleRoomBgm() {
+      ensureRoomAudioCtx();
+      roomAudio.bgmEnabled = !roomAudio.bgmEnabled;
+      if (roomAudio.bgmEnabled) {
+        roomAudio.bgmStep = 0;
+        restartBgmTimer();
+      } else if (roomAudio.bgmTimer) {
+        clearInterval(roomAudio.bgmTimer);
+        roomAudio.bgmTimer = null;
+      }
+      renderAudioModalUI();
+    }
+
+    function switchSkyAndBgm(skyId) {
+      state.skyMode = skyId;
+      saveState();
+      if (roomAudio.bgmEnabled) {
+        roomAudio.bgmStep = 0;
+        restartBgmTimer();
+      }
+      renderAudioModalUI();
+    }
+
+    function setBgmVolume(v) {
+      roomAudio.bgmVol = v;
+      document.getElementById('lbl-bgm-vol').textContent = Math.round(v * 100) + '%';
+    }
+
+    function createNoiseBuffer(ctx) {
+      const len = ctx.sampleRate * 3;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        data[i] = (b0 + b1 + b2 + white * 0.18) * 0.5;
+      }
+      return buf;
+    }
+
+    function toggleWhiteNoise(id) {
+      const ctx = ensureRoomAudioCtx();
+      const nextState = !roomAudio.wnEnabled[id];
+      roomAudio.wnEnabled[id] = nextState;
+
+      if (nextState) {
+        if (!roomAudio.wnNodes[id]) {
+          const src = ctx.createBufferSource();
+          src.buffer = createNoiseBuffer(ctx);
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          let lfo = null;
+
+          if (id === 'rain') {
+            filter.type = 'bandpass';
+            filter.frequency.value = 1100;
+            filter.Q.value = 0.6;
+          } else if (id === 'wind') {
+            filter.type = 'lowpass';
+            filter.frequency.value = 480;
+            lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            lfo.frequency.value = 0.15;
+            lfoGain.gain.value = 220;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+            lfo.start();
+          } else if (id === 'fire') {
+            filter.type = 'lowpass';
+            filter.frequency.value = 320;
+          } else if (id === 'wave') {
+            filter.type = 'lowpass';
+            filter.frequency.value = 520;
+            lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            lfo.frequency.value = 0.11;
+            lfoGain.gain.value = 0.06;
+            lfo.connect(lfoGain);
+            lfoGain.connect(gain.gain);
+            lfo.start();
+          }
+
+          gain.gain.value = 0.18 * (roomAudio.wnVol[id] || 0.45);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start();
+          roomAudio.wnNodes[id] = { src, filter, gain, lfo };
+        }
+      } else {
+        const node = roomAudio.wnNodes[id];
+        if (node) {
+          try { node.src.stop(); } catch (e) {}
+          if (node.lfo) { try { node.lfo.stop(); } catch (e) {} }
+          delete roomAudio.wnNodes[id];
+        }
+      }
+      renderAudioModalUI();
+    }
+
+    function setWhiteNoiseVol(id, val) {
+      roomAudio.wnVol[id] = val;
+      const node = roomAudio.wnNodes[id];
+      if (node) {
+        node.gain.gain.value = 0.18 * val;
+      }
+    }
+
+    function stopAllWhiteNoise() {
+      Object.keys(roomAudio.wnEnabled).forEach(k => {
+        if (roomAudio.wnEnabled[k]) toggleWhiteNoise(k);
+      });
+    }
+
+    function renderAudioModalUI() {
+      const skyId = (state.skyMode || 0) % 3;
+      document.getElementById('bgm-sky-label').textContent = SKY_BGM_DATA[skyId].label;
+
+      const btnBgm = document.getElementById('btn-bgm-toggle');
+      if (roomAudio.bgmEnabled) {
+        btnBgm.textContent = '音樂播放中';
+        btnBgm.className = 'px-action px-3 py-1.5 text-xs font-bold bg-[#6D4E4B] text-[#FEF2F1]';
+      } else {
+        btnBgm.textContent = '開啟音樂';
+        btnBgm.className = 'px-action px-3 py-1.5 text-xs font-bold bg-[#FEF2F1] text-[#4A3533]';
+      }
+
+      [0, 1, 2].forEach(i => {
+        const b = document.getElementById('bgm-sky-' + i);
+        if (b) {
+          b.className = `py-1.5 rounded-xl border-2 text-[11px] font-bold ${skyId === i ? 'bg-[#6D4E4B] text-[#FEF2F1] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'}`;
+        }
+      });
+
+      const anyAudio = roomAudio.bgmEnabled || Object.values(roomAudio.wnEnabled).some(Boolean);
+      const topBtn = document.getElementById('btn-audio-modal');
+      if (topBtn) topBtn.classList.toggle('is-on', anyAudio);
+
+      const listEl = document.getElementById('whitenoise-list');
+      listEl.innerHTML = WN_CATALOG.map(item => {
+        const on = !!roomAudio.wnEnabled[item.id];
+        const vol = roomAudio.wnVol[item.id] || 0.45;
+        return `
+          <div class="p-2.5 rounded-xl border-2 ${on ? 'bg-[#F4DFDC] border-[#4A3533]' : 'bg-[#FEF2F1] border-[#BFA9A6]'} space-y-1.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-[#4A3533]">${item.name}</div>
+                <div class="text-[10px] text-[#987470]">${item.desc}</div>
+              </div>
+              <button onclick="toggleWhiteNoise('${item.id}')" class="px-3 py-1 rounded-lg border-2 border-[#4A3533] text-[11px] font-bold ${on ? 'bg-[#6D4E4B] text-[#FEF2F1]' : 'bg-[#FFF9F8] text-[#4A3533]'}">
+                ${on ? '播放中' : '開啟'}
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold text-[#987470]">音量</span>
+              <input type="range" min="0.05" max="1" step="0.05" value="${vol}" oninput="setWhiteNoiseVol('${item.id}', parseFloat(this.value))" class="flex-1 accent-[#6D4E4B]">
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       8. 主渲染迴圈
        ========================================================================== */
     let animTick = 0;
     let nextAutoIdleTick = 600;
@@ -2149,7 +2494,7 @@
     }
 
     function runIdleRoutine() {
-      if (isFurnMode || isStickerMode) return;
+      if (isFurnMode || isStickerMode || rgState.open) return;
       if (document.querySelector('.fixed.inset-0:not(.hidden)')) return;
 
       const spots = [];
@@ -2210,7 +2555,7 @@
       if (isFurnMode && selFurnKey) {
         if (selFurnKey === 'rug') {
           const r = state.decorPos.rug || DEFAULT_DECOR.rug;
-          pxIsoTileRect(r.gx - 1.5, r.gy - 1.5, 0.01, 3, 3, 'rgba(247,210,117,0.28)', PAL.gold);
+          pxIsoTileRect(Math.max(0, r.gx - 1.5), Math.max(0, r.gy - 1.5), 0.01, 3, 3, 'rgba(247,210,117,0.28)', PAL.gold);
         } else if (selFurnKey.startsWith('extra:')) {
           const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
           if (ef) {
@@ -2298,7 +2643,7 @@
     }
 
     /* ==========================================================================
-       8. 手機觸控與滑鼠互動
+       9. 手機觸控與滑鼠互動（大窗切換天空+同步BGM，圓小窗進入音遊）
        ========================================================================== */
     function clientToPix(clientX, clientY) {
       const rect = vCanvas.getBoundingClientRect();
@@ -2318,7 +2663,9 @@
 
       const bed = state.furniture.bed;
       if (!avatar.sleeping) {
-        const bp = gToPx(bed.gx + 2.02, bed.gy + 0.92, 1.17);
+        const bp = bed.rot
+          ? gToPx(bed.gx + 0.92, bed.gy + 2.02, 1.17)
+          : gToPx(bed.gx + 2.02, bed.gy + 0.92, 1.17);
         if (Math.hypot(px - bp.x, py - (bp.y - 16)) <= 26) {
           return { kind: 'bear' };
         }
@@ -2326,13 +2673,17 @@
 
       const desk = state.furniture.desk;
       const topZ = 1.45;
-      const chP = gToPx(desk.gx + 0.71, desk.gy + 2.24, topZ + 0.07);
+      const chP = desk.rot
+        ? gToPx(desk.gx + 2.24, desk.gy + 0.71, topZ + 0.07)
+        : gToPx(desk.gx + 0.71, desk.gy + 2.24, topZ + 0.07);
       if (Math.hypot(px - chP.x, py - chP.y) <= 24) return { kind: 'choco' };
 
       const lp = gToPx(desk.gx + 0.45, desk.gy + 0.45, topZ);
       if (Math.hypot(px - lp.x, py - (lp.y - 16)) <= 24) return { kind: 'lamp' };
 
-      const nbP = gToPx(desk.gx + 0.80, desk.gy + 1.55, topZ + 0.02);
+      const nbP = desk.rot
+        ? gToPx(desk.gx + 1.50, desk.gy + 0.80, topZ + 0.02)
+        : gToPx(desk.gx + 0.80, desk.gy + 1.55, topZ + 0.02);
       if (Math.hypot(px - nbP.x, py - nbP.y) <= 26) return { kind: 'notebook' };
 
       for (let i = state.extraFurnitures.length - 1; i >= 0; i--) {
@@ -2349,12 +2700,16 @@
       const gTop = pxToG(px, py, 2.2);
 
       const bc = state.furniture.bookcase;
-      if ((g0.gx >= bc.gx - 0.2 && g0.gx <= bc.gx + 1.3 && g0.gy >= bc.gy - 0.2 && g0.gy <= bc.gy + 2.2) ||
-          (gTop.gx >= bc.gx - 0.2 && gTop.gx <= bc.gx + 1.3 && gTop.gy >= bc.gy - 0.2 && gTop.gy <= bc.gy + 2.2)) {
+      const bcW = bc.rot ? 2.2 : 1.3;
+      const bcD = bc.rot ? 1.3 : 2.2;
+      if ((g0.gx >= bc.gx - 0.2 && g0.gx <= bc.gx + bcW && g0.gy >= bc.gy - 0.2 && g0.gy <= bc.gy + bcD) ||
+          (gTop.gx >= bc.gx - 0.2 && gTop.gx <= bc.gx + bcW && gTop.gy >= bc.gy - 0.2 && gTop.gy <= bc.gy + bcD)) {
         return { kind: 'bookcase' };
       }
 
-      if (g0.gx >= desk.gx - 0.2 && g0.gx <= desk.gx + 1.8 && g0.gy >= desk.gy - 0.2 && g0.gy <= desk.gy + 2.8) {
+      const dkW = desk.rot ? 2.8 : 1.8;
+      const dkD = desk.rot ? 1.8 : 2.8;
+      if (g0.gx >= desk.gx - 0.2 && g0.gx <= desk.gx + dkW && g0.gy >= desk.gy - 0.2 && g0.gy <= desk.gy + dkD) {
         return { kind: 'desk' };
       }
 
@@ -2362,13 +2717,19 @@
       const glP = gToPx(gl.gx + 0.5, gl.gy + 0.5, 1.35);
       if (Math.hypot(px - glP.x, py - glP.y) <= 30) return { kind: 'globe' };
 
-      if (g0.gx >= bed.gx - 0.1 && g0.gx <= bed.gx + 2.9 && g0.gy >= bed.gy - 0.1 && g0.gy <= bed.gy + 4.1) {
+      const bdW = bed.rot ? 4.1 : 2.9;
+      const bdD = bed.rot ? 2.9 : 4.1;
+      if (g0.gx >= bed.gx - 0.1 && g0.gx <= bed.gx + bdW && g0.gy >= bed.gy - 0.1 && g0.gy <= bed.gy + bdD) {
         return { kind: 'bed' };
       }
 
+      const gw = state.decorPos.gamewindow || DEFAULT_DECOR.gamewindow;
+      const gwZone = gToPx(0.05, gw.gy, gw.gz);
+      if (Math.hypot(px - gwZone.x, py - gwZone.y) <= 28) return { kind: 'gamewindow' };
+
       const pt = state.decorPos.painting || DEFAULT_DECOR.painting;
       const fZone = gToPx(0.05, pt.gy, pt.gz);
-      if (Math.hypot(px - fZone.x, py - fZone.y) <= 44) return { kind: 'painting' };
+      if (Math.hypot(px - fZone.x, py - fZone.y) <= 42) return { kind: 'painting' };
 
       const winPos = state.decorPos.window || DEFAULT_DECOR.window;
       const wZone = gToPx(winPos.gx, 0.05, winPos.gz);
@@ -2430,8 +2791,8 @@
 
       if (dragSticker && pointerDown) {
         const g = pxToG(px, py, 0);
-        dragSticker.gx = Math.max(0.4, Math.min(9.6, g.gx));
-        dragSticker.gy = Math.max(0.4, Math.min(9.6, g.gy));
+        dragSticker.gx = Math.max(0.2, Math.min(9.8, g.gx));
+        dragSticker.gy = Math.max(0.2, Math.min(9.8, g.gy));
         movedDist = 99;
         return;
       }
@@ -2440,14 +2801,17 @@
         movedDist = 99;
         if (dragDecor === 'rug') {
           const g = pxToG(px, py, 0);
-          state.decorPos.rug.gx = Math.max(2.5, Math.min(7.5, Math.round(g.gx * 2) / 2));
-          state.decorPos.rug.gy = Math.max(2.5, Math.min(7.5, Math.round(g.gy * 2) / 2));
+          state.decorPos.rug.gx = Math.max(0.5, Math.min(9.5, Math.round(g.gx * 4) / 4));
+          state.decorPos.rug.gy = Math.max(0.5, Math.min(9.5, Math.round(g.gy * 4) / 4));
         } else if (dragDecor === 'window') {
           const g = pxToG(px, py, state.decorPos.window.gz);
-          state.decorPos.window.gx = Math.max(2.2, Math.min(7.8, Math.round(g.gx * 2) / 2));
+          state.decorPos.window.gx = Math.max(2.0, Math.min(8.0, Math.round(g.gx * 2) / 2));
+        } else if (dragDecor === 'gamewindow') {
+          const g = pxToG(px, py, state.decorPos.gamewindow.gz);
+          state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(g.gy * 2) / 2));
         } else if (dragDecor === 'painting') {
           const g = pxToG(px, py, state.decorPos.painting.gz);
-          state.decorPos.painting.gy = Math.max(2.0, Math.min(8.6, Math.round(g.gy * 2) / 2));
+          state.decorPos.painting.gy = Math.max(1.5, Math.min(8.8, Math.round(g.gy * 2) / 2));
         } else if (dragDecor.startsWith('extra:')) {
           const ef = state.extraFurnitures.find(x => x.uid === dragDecor.slice(6));
           if (ef) {
@@ -2535,7 +2899,7 @@
       if (!hit) return;
 
       if (isFurnMode) {
-        if (['bookcase', 'desk', 'globe', 'bed', 'rug', 'window', 'painting'].includes(hit.kind)) {
+        if (['bookcase', 'desk', 'globe', 'bed', 'rug', 'window', 'gamewindow', 'painting'].includes(hit.kind)) {
           selectFurnItem(hit.kind);
           return;
         }
@@ -2544,7 +2908,7 @@
           return;
         }
         if (hit.kind === 'floor' && selFurnKey) {
-          moveSelFurnTo(Math.floor(hit.gx), Math.floor(hit.gy));
+          moveSelFurnTo(hit.gx, hit.gy);
           return;
         }
       }
@@ -2600,9 +2964,10 @@
         }
       } else if (hit.kind === 'painting') {
         openModal('modal-frames');
+      } else if (hit.kind === 'gamewindow') {
+        openRhythmGame(state.skyMode || 0);
       } else if (hit.kind === 'window') {
-        state.skyMode = ((state.skyMode || 0) + 1) % 3;
-        saveState();
+        switchSkyAndBgm(((state.skyMode || 0) + 1) % 3);
       } else if (hit.kind === 'floor') {
         walkAvatarTo(hit.gx, hit.gy);
       }
@@ -2623,7 +2988,7 @@
     }
 
     /* ==========================================================================
-       9. 方格化傢俱移動與新增系統
+       10. 方格化傢俱移動與旋轉系統
        ========================================================================== */
     function toggleFurnDrawer() {
       isFurnMode = !isFurnMode;
@@ -2658,12 +3023,17 @@
       if (selFurnKey === 'rug') {
         const r = state.decorPos.rug || DEFAULT_DECOR.rug;
         document.getElementById('furn-sel-name').textContent = r.name;
-        document.getElementById('furn-sel-coord').textContent = `中心座標：(${r.gx.toFixed(1)}, ${r.gy.toFixed(1)})`;
+        document.getElementById('furn-sel-coord').textContent = `中心座標：(${r.gx.toFixed(2)}, ${r.gy.toFixed(2)})`;
         rotBtn.classList.add('hidden');
       } else if (selFurnKey === 'window') {
         const w = state.decorPos.window || DEFAULT_DECOR.window;
         document.getElementById('furn-sel-name').textContent = w.name;
         document.getElementById('furn-sel-coord').textContent = `右牆位置：${w.gx.toFixed(1)}`;
+        rotBtn.classList.add('hidden');
+      } else if (selFurnKey === 'gamewindow') {
+        const gw = state.decorPos.gamewindow || DEFAULT_DECOR.gamewindow;
+        document.getElementById('furn-sel-name').textContent = gw.name;
+        document.getElementById('furn-sel-coord').textContent = `左牆位置：${gw.gy.toFixed(1)}`;
         rotBtn.classList.add('hidden');
       } else if (selFurnKey === 'painting') {
         const pt = state.decorPos.painting || DEFAULT_DECOR.painting;
@@ -2681,33 +3051,35 @@
         const f = state.furniture[selFurnKey];
         if (!f) { bar.classList.add('hidden'); return; }
         document.getElementById('furn-sel-name').textContent = f.name;
-        document.getElementById('furn-sel-coord').textContent = `網格座標：(${f.gx}, ${f.gy})`;
+        document.getElementById('furn-sel-coord').textContent = `網格座標：(${f.gx}, ${f.gy}) ${f.rot ? '[已旋轉]' : ''}`;
       }
     }
 
     function moveSelFurnTo(gx, gy) {
       if (!selFurnKey) return;
       if (selFurnKey === 'rug') {
-        state.decorPos.rug.gx = Math.max(2.5, Math.min(7.5, gx));
-        state.decorPos.rug.gy = Math.max(2.5, Math.min(7.5, gy));
+        state.decorPos.rug.gx = Math.max(0.5, Math.min(9.5, Math.round(gx * 4) / 4));
+        state.decorPos.rug.gy = Math.max(0.5, Math.min(9.5, Math.round(gy * 4) / 4));
       } else if (selFurnKey === 'window') {
-        state.decorPos.window.gx = Math.max(2.2, Math.min(7.8, gx));
+        state.decorPos.window.gx = Math.max(2.0, Math.min(8.0, Math.round(gx * 2) / 2));
+      } else if (selFurnKey === 'gamewindow') {
+        state.decorPos.gamewindow.gy = Math.max(1.2, Math.min(8.8, Math.round(gy * 2) / 2));
       } else if (selFurnKey === 'painting') {
-        state.decorPos.painting.gy = Math.max(2.0, Math.min(8.6, gy));
+        state.decorPos.painting.gy = Math.max(1.5, Math.min(8.8, Math.round(gy * 2) / 2));
       } else if (selFurnKey.startsWith('extra:')) {
         const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
         if (ef) {
           const maxG = ef.kind === 'sofa' ? 8 : 9;
-          ef.gx = Math.max(0, Math.min(maxG, gx));
-          ef.gy = Math.max(0, Math.min(maxG, gy));
+          ef.gx = Math.max(0, Math.min(maxG, Math.floor(gx)));
+          ef.gy = Math.max(0, Math.min(maxG, Math.floor(gy)));
         }
       } else {
         const f = state.furniture[selFurnKey];
         if (f) {
           const w = f.rot ? f.d : f.w;
           const d = f.rot ? f.w : f.d;
-          f.gx = Math.max(0, Math.min(10 - w, gx));
-          f.gy = Math.max(0, Math.min(10 - d, gy));
+          f.gx = Math.max(0, Math.min(10 - w, Math.floor(gx)));
+          f.gy = Math.max(0, Math.min(10 - d, Math.floor(gy)));
         }
       }
       updateFurnSelBar();
@@ -2717,9 +3089,11 @@
     function nudgeSelFurn(dx, dy) {
       if (!selFurnKey) return;
       if (selFurnKey === 'rug') {
-        moveSelFurnTo(state.decorPos.rug.gx + dx * 0.5, state.decorPos.rug.gy + dy * 0.5);
+        moveSelFurnTo(state.decorPos.rug.gx + dx * 0.25, state.decorPos.rug.gy + dy * 0.25);
       } else if (selFurnKey === 'window') {
         moveSelFurnTo(state.decorPos.window.gx + dx * 0.5, 0);
+      } else if (selFurnKey === 'gamewindow') {
+        moveSelFurnTo(0, state.decorPos.gamewindow.gy + dy * 0.5);
       } else if (selFurnKey === 'painting') {
         moveSelFurnTo(0, state.decorPos.painting.gy + dy * 0.5);
       } else if (selFurnKey.startsWith('extra:')) {
@@ -2733,7 +3107,14 @@
 
     function rotateSelFurn() {
       if (!selFurnKey) return;
-      if (!selFurnKey.startsWith('extra:') && state.furniture[selFurnKey]) {
+      if (selFurnKey.startsWith('extra:')) {
+        const ef = state.extraFurnitures.find(x => x.uid === selFurnKey.slice(6));
+        if (ef) {
+          ef.rot = ef.rot ? 0 : 1;
+          updateFurnSelBar();
+          saveState();
+        }
+      } else if (state.furniture[selFurnKey]) {
         const f = state.furniture[selFurnKey];
         f.rot = f.rot ? 0 : 1;
         const w = f.rot ? f.d : f.w;
@@ -2749,7 +3130,7 @@
       const uid = 'ef-' + Date.now();
       const gx = kind === 'sofa' ? 6 : 4;
       const gy = kind === 'sofa' ? 6 : 4;
-      state.extraFurnitures.push({ uid, kind, gx, gy });
+      state.extraFurnitures.push({ uid, kind, gx, gy, rot: 0 });
       selectFurnItem('extra:' + uid);
       saveState();
     }
@@ -2767,8 +3148,8 @@
       state.furniture = JSON.parse(JSON.stringify(DEFAULT_FURN));
       state.decorPos = JSON.parse(JSON.stringify(DEFAULT_DECOR));
       state.extraFurnitures = [
-        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 5, gy: 1.5 },
-        { uid: 'ef-default-sofa', kind: 'sofa', gx: 6, gy: 6 }
+        { uid: 'ef-default-nightstand', kind: 'nightstand', gx: 5, gy: 1.5, rot: 0 },
+        { uid: 'ef-default-sofa', kind: 'sofa', gx: 6, gy: 6, rot: 0 }
       ];
       selFurnKey = null;
       updateFurnSelBar();
@@ -2776,7 +3157,7 @@
     }
 
     /* ==========================================================================
-       10. 手繪小物箱與彈窗管理
+       11. 手繪小物箱與彈窗管理
        ========================================================================== */
     function openModal(id) {
       markUserActivity();
@@ -2792,6 +3173,7 @@
       if (id === 'modal-bear') renderBearUI();
       if (id === 'modal-choco') renderChocoUI();
       if (id === 'modal-frames') renderFramesUI();
+      if (id === 'modal-audio') renderAudioModalUI();
     }
 
     function closeModal(id) {
@@ -2816,15 +3198,20 @@
 
     function renderStickerTray() {
       const tray = document.getElementById('sticker-tray');
-      tray.innerHTML = state.stickerLib.map(item => {
+      tray.innerHTML = state.stickerLib.map((item, idx) => {
         const src = item.type === 'pixel' ? createBadgePreviewUrl(item.key) : item.url;
         return `
           <div class="relative shrink-0 group">
-            <button onclick='placeStickerFromLib(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="w-12 h-12 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] p-1.5 flex items-center justify-center active:bg-[#EBC8C4]" title="${item.label || ''}">
+            <button onclick="placeStickerByIndex(${idx})" class="w-12 h-12 rounded-xl bg-[#FFF9F8] border-2 border-[#4A3533] p-1.5 flex items-center justify-center active:bg-[#EBC8C4]" title="${item.label || ''}">
               <img src="${src}" class="w-full h-full object-contain">
             </button>
           </div>`;
       }).join('');
+    }
+
+    function placeStickerByIndex(idx) {
+      const item = state.stickerLib[idx];
+      if (item) placeStickerFromLib(item);
     }
 
     function placeStickerFromLib(item) {
@@ -3297,6 +3684,612 @@
       };
       r.readAsText(f);
     }
+
+    /* ==========================================================================
+       12. 三天空主題 4K 音樂節奏小遊戲（先選歌大廳介面 + FC 銀星 / AP 金星紀錄）
+       ========================================================================== */
+    const RG_STORAGE_KEY = 'oc_room_rhythm_records_v1';
+    const RG_SONGS = [
+      {
+        id: 0,
+        name: '暮色星河圓舞曲',
+        sub: '晚霞愛心晶石鍵 ・ BPM 108',
+        theme: 'twilight',
+        gradCss: 'linear-gradient(135deg, #3D315B, #9E6B8B, #F5B89E)',
+        bpm: 108,
+        notesSeq: [
+          [0, 523.25], [2, 659.25], [3, 783.99], [1, 659.25],
+          [0, 587.33], [2, 698.46], [3, 880.00], [1, 698.46],
+          [0, 523.25], [1, 659.25], [2, 783.99], [3, 1046.50],
+          [2, 880.00], [1, 783.99], [0, 659.25], [3, 587.33],
+          [0, 440.00], [2, 523.25], [3, 659.25], [1, 783.99],
+          [0, 493.88], [1, 587.33], [2, 783.99], [3, 987.77],
+          [2, 880.00], [3, 1046.50], [1, 783.99], [0, 659.25],
+          [1, 587.33], [2, 659.25], [0, 523.25], [3, 523.25]
+        ]
+      },
+      {
+        id: 1,
+        name: '靜謐星夜流星曲',
+        sub: '星芒流星判定鍵 ・ BPM 122',
+        theme: 'starry',
+        gradCss: 'linear-gradient(135deg, #141129, #2A2250, #4C3D7A)',
+        bpm: 122,
+        notesSeq: [
+          [3, 987.77], [2, 880.00], [1, 783.99], [0, 659.25],
+          [1, 783.99], [3, 1174.66], [2, 987.77], [0, 783.99],
+          [0, 587.33], [2, 783.99], [1, 880.00], [3, 1046.50],
+          [2, 987.77], [1, 880.00], [3, 1174.66], [0, 659.25],
+          [3, 1318.51], [2, 1174.66], [1, 987.77], [0, 880.00],
+          [1, 783.99], [2, 880.00], [3, 987.77], [1, 1174.66],
+          [0, 659.25], [3, 987.77], [2, 880.00], [1, 783.99],
+          [0, 587.33], [1, 659.25], [2, 783.99], [3, 987.77]
+        ]
+      },
+      {
+        id: 2,
+        name: '晨光晴空雲朵謠',
+        sub: '蓬鬆白雲朵按鍵 ・ BPM 116',
+        theme: 'daylight',
+        gradCss: 'linear-gradient(135deg, #5AA9E6, #8EC5FC, #CBE4FF)',
+        bpm: 116,
+        notesSeq: [
+          [0, 523.25], [1, 587.33], [2, 659.25], [3, 783.99],
+          [2, 659.25], [3, 880.00], [1, 783.99], [0, 659.25],
+          [1, 587.33], [2, 698.46], [3, 880.00], [2, 783.99],
+          [0, 523.25], [2, 659.25], [1, 587.33], [3, 523.25],
+          [0, 659.25], [1, 783.99], [2, 880.00], [3, 1046.50],
+          [1, 880.00], [2, 783.99], [0, 659.25], [3, 783.99],
+          [2, 698.46], [1, 659.25], [0, 587.33], [2, 659.25],
+          [3, 783.99], [1, 659.25], [0, 523.25], [3, 1046.50]
+        ]
+      }
+    ];
+
+    let rgRecords = loadRgRecords();
+    function loadRgRecords() {
+      try {
+        const raw = window.localStorage ? window.localStorage.getItem(RG_STORAGE_KEY) : null;
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        0: { best: 0, rank: '' },
+        1: { best: 0, rank: '' },
+        2: { best: 0, rank: '' }
+      };
+    }
+    function saveRgRecords() {
+      try {
+        if (window.localStorage) window.localStorage.setItem(RG_STORAGE_KEY, JSON.stringify(rgRecords));
+      } catch (e) {}
+    }
+
+    let rgAudioCtx = null;
+    function playRgTone(freq, theme) {
+      try {
+        if (!rgAudioCtx) rgAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (rgAudioCtx.state === 'suspended') rgAudioCtx.resume();
+        const now = rgAudioCtx.currentTime;
+        const osc = rgAudioCtx.createOscillator();
+        const gain = rgAudioCtx.createGain();
+        osc.type = theme === 'daylight' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(rgAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } catch (e) {}
+    }
+
+    const rgState = {
+      open: false,
+      inPlay: false,
+      songId: 0,
+      playing: false,
+      paused: false,
+      songTime: 0,
+      lastTs: 0,
+      score: 0,
+      combo: 0,
+      perf: 0,
+      great: 0,
+      miss: 0,
+      notes: [],
+      laneFlash: [0, 0, 0, 0],
+      judgements: [],
+      particles: [],
+      bgTick: 0
+    };
+
+    function openRhythmGame(initialSkyId = 0) {
+      markUserActivity();
+      rgState.open = true;
+      rgState.inPlay = false;
+      rgState.playing = false;
+      rgState.paused = false;
+      rgState.songId = initialSkyId % 3;
+      const modal = document.getElementById('modal-rhythm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      showRhythmLobby();
+    }
+
+    function showRhythmLobby() {
+      rgState.inPlay = false;
+      rgState.playing = false;
+      rgState.paused = false;
+      document.getElementById('rg-lobby-view').classList.remove('hidden');
+      document.getElementById('rg-lobby-view').classList.add('flex');
+      document.getElementById('rg-play-view').classList.add('hidden');
+      document.getElementById('rg-play-view').classList.remove('flex');
+      renderRgLobbyCards();
+    }
+
+    function renderRgLobbyCards() {
+      const box = document.getElementById('rg-lobby-cards');
+      box.innerHTML = RG_SONGS.map(s => {
+        const rec = rgRecords[s.id] || { best: 0, rank: '' };
+        const isSel = rgState.songId === s.id;
+        let badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-black/35 text-[11px] text-white/75 font-bold">☆ 尚未達成</span>`;
+        if (rec.rank === 'AP') {
+          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full bg-[#F7D275] text-[#4A3533] border border-[#4A3533] text-[11px] font-black">★ AP 金色星星</span>`;
+        } else if (rec.rank === 'FC') {
+          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full bg-[#E2E8F0] text-[#4A3533] border border-[#4A3533] text-[11px] font-black">★ FC 銀色星星</span>`;
+        }
+        return `
+          <button onclick="selectLobbySong(${s.id})" class="w-full p-3.5 rounded-2xl border-3 text-left transition flex items-center justify-between gap-3 ${isSel ? 'border-[#F7D275] ring-2 ring-[#F7D275]/60 scale-[1.01]' : 'border-white/25 opacity-85'}" style="background:${s.gradCss}; border-width:3px;">
+            <div class="space-y-1">
+              <div class="text-sm font-black text-white drop-shadow">${s.name}</div>
+              <div class="text-[11px] font-bold text-white/90 drop-shadow">${s.sub}</div>
+              <div class="pt-0.5">${badgeHtml}</div>
+            </div>
+            <div class="text-right shrink-0 bg-black/35 px-3 py-1.5 rounded-xl">
+              <div class="text-[10px] text-white/75 font-bold">HIGH SCORE</div>
+              <div class="text-sm font-black text-white">${String(rec.best).padStart(6, '0')}</div>
+            </div>
+          </button>`;
+      }).join('');
+      document.getElementById('rg-lobby-sel-name').textContent = RG_SONGS[rgState.songId].name;
+    }
+
+    function selectLobbySong(id) {
+      rgState.songId = id;
+      renderRgLobbyCards();
+    }
+
+    function enterRhythmPlay() {
+      rgState.inPlay = true;
+      document.getElementById('rg-lobby-view').classList.add('hidden');
+      document.getElementById('rg-lobby-view').classList.remove('flex');
+      document.getElementById('rg-play-view').classList.remove('hidden');
+      document.getElementById('rg-play-view').classList.add('flex');
+      startRhythmSong();
+      requestAnimationFrame(rhythmRenderLoop);
+    }
+
+    function backToRhythmLobby() {
+      showRhythmLobby();
+    }
+
+    function closeRhythmGame() {
+      rgState.open = false;
+      rgState.inPlay = false;
+      rgState.playing = false;
+      rgState.paused = false;
+      const modal = document.getElementById('modal-rhythm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function prepareRhythmSong(id) {
+      const song = RG_SONGS[id];
+      const beatSec = 60 / song.bpm;
+      rgState.playing = false;
+      rgState.paused = false;
+      rgState.songTime = -1.6;
+      rgState.score = 0;
+      rgState.combo = 0;
+      rgState.perf = 0;
+      rgState.great = 0;
+      rgState.miss = 0;
+      rgState.judgements = [];
+      rgState.particles = [];
+      rgState.notes = song.notesSeq.map((item, idx) => ({
+        lane: item[0],
+        freq: item[1],
+        time: idx * beatSec,
+        hit: false,
+        missed: false
+      }));
+      document.getElementById('rg-pause-mask').classList.add('hidden');
+      document.getElementById('rg-pause-mask').classList.remove('flex');
+      document.getElementById('rg-result-mask').classList.add('hidden');
+      document.getElementById('rg-result-mask').classList.remove('flex');
+      document.getElementById('rg-btn-pause').textContent = '暫停';
+      updateRgHud();
+    }
+
+    function startRhythmSong() {
+      prepareRhythmSong(rgState.songId);
+      rgState.playing = true;
+      rgState.lastTs = performance.now();
+    }
+
+    function toggleRhythmPause() {
+      if (!rgState.playing) return;
+      rgState.paused = !rgState.paused;
+      const mask = document.getElementById('rg-pause-mask');
+      if (rgState.paused) {
+        mask.classList.remove('hidden');
+        mask.classList.add('flex');
+        document.getElementById('rg-btn-pause').textContent = '繼續';
+      } else {
+        mask.classList.add('hidden');
+        mask.classList.remove('flex');
+        document.getElementById('rg-btn-pause').textContent = '暫停';
+        rgState.lastTs = performance.now();
+      }
+    }
+
+    function updateRgHud() {
+      document.getElementById('rg-combo').textContent = rgState.combo;
+      document.getElementById('rg-score').textContent = String(rgState.score).padStart(6, '0');
+    }
+
+    function triggerRgLane(lane) {
+      rgState.laneFlash[lane] = 1.0;
+      const song = RG_SONGS[rgState.songId];
+      if (!rgState.playing || rgState.paused) {
+        const previewFreqs = [523.25, 659.25, 783.99, 1046.50];
+        playRgTone(previewFreqs[lane], song.theme);
+        return;
+      }
+
+      let target = null;
+      let minDiff = 999;
+      for (const n of rgState.notes) {
+        if (!n.hit && !n.missed && n.lane === lane) {
+          const diff = Math.abs(n.time - rgState.songTime);
+          if (diff < minDiff) {
+            minDiff = diff;
+            target = n;
+          }
+        }
+      }
+
+      if (target && minDiff <= 0.24) {
+        target.hit = true;
+        playRgTone(target.freq, song.theme);
+        rgState.combo++;
+        if (minDiff <= 0.11) {
+          rgState.perf++;
+          rgState.score += 1000 + rgState.combo * 15;
+          spawnRgJudge(lane, 'PERFECT', '#F7D275');
+        } else {
+          rgState.great++;
+          rgState.score += 600 + rgState.combo * 8;
+          spawnRgJudge(lane, 'GREAT', '#FEF2F1');
+        }
+        spawnRgHitParticles(lane, song.theme);
+        updateRgHud();
+      }
+    }
+
+    function spawnRgJudge(lane, text, color) {
+      rgState.judgements.push({ lane, text, color, life: 1.0 });
+    }
+
+    function spawnRgHitParticles(lane, theme) {
+      for (let i = 0; i < 8; i++) {
+        const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
+        const spd = 1.5 + Math.random() * 2.5;
+        rgState.particles.push({
+          lane,
+          dx: 0,
+          dy: 0,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.2,
+          life: 1.0,
+          col: theme === 'daylight' ? '#FFFFFF' : (theme === 'starry' ? '#F7D275' : '#F29EB0')
+        });
+      }
+    }
+
+    function finishRhythmSong() {
+      rgState.playing = false;
+      const total = rgState.notes.length;
+      let rank = '';
+      if (rgState.perf === total && rgState.miss === 0) rank = 'AP';
+      else if (rgState.miss === 0) rank = 'FC';
+
+      const prev = rgRecords[rgState.songId] || { best: 0, rank: '' };
+      const isNewBest = rgState.score > prev.best;
+      const bestScore = Math.max(prev.best, rgState.score);
+      const rankWeight = { '': 0, 'FC': 1, 'AP': 2 };
+      const bestRank = rankWeight[rank] >= rankWeight[prev.rank] ? rank : prev.rank;
+
+      rgRecords[rgState.songId] = { best: bestScore, rank: bestRank };
+      saveRgRecords();
+
+      const badgeEl = document.getElementById('rg-res-badge');
+      if (rank === 'AP') {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-[#4A3533] bg-[#F7D275] text-[#4A3533] text-xs font-black';
+        badgeEl.textContent = '★ ALL PERFECT 金色星星達成！';
+      } else if (rank === 'FC') {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-[#4A3533] bg-[#E2E8F0] text-[#4A3533] text-xs font-black';
+        badgeEl.textContent = '★ FULL COMBO 銀色星星達成！';
+      } else {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border-2 border-[#BFA9A6] bg-[#FEF2F1] text-[#6D4E4B] text-xs font-bold';
+        badgeEl.textContent = '☆ 演奏結束・再接再厲';
+      }
+
+      document.getElementById('rg-res-title').textContent = RG_SONGS[rgState.songId].name;
+      document.getElementById('rg-res-score').textContent = String(rgState.score).padStart(6, '0');
+      document.getElementById('rg-res-newbest').classList.toggle('hidden', !isNewBest);
+      document.getElementById('rg-res-perf').textContent = rgState.perf;
+      document.getElementById('rg-res-great').textContent = rgState.great;
+      document.getElementById('rg-res-miss').textContent = rgState.miss;
+
+      const resMask = document.getElementById('rg-result-mask');
+      resMask.classList.remove('hidden');
+      resMask.classList.add('flex');
+    }
+
+    function drawCloudShape(ctx, cx, cy, r, fill, stroke) {
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.55, cy + r * 0.1, r * 0.48, 0, Math.PI * 2);
+      ctx.arc(cx, cy - r * 0.18, r * 0.62, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.55, cy + r * 0.1, r * 0.48, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawStarShape(ctx, cx, cy, outerR, innerR, fill, stroke) {
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = (i * Math.PI) / 5 - Math.PI / 2;
+        const r = i % 2 === 0 ? outerR : innerR;
+        const x = cx + Math.cos(rad) * r;
+        const y = cy + Math.sin(rad) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawHeartShape(ctx, cx, cy, sz, fill, stroke) {
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + sz * 0.65);
+      ctx.bezierCurveTo(cx - sz * 1.1, cy - sz * 0.1, cx - sz * 0.55, cy - sz * 0.85, cx, cy - sz * 0.25);
+      ctx.bezierCurveTo(cx + sz * 0.55, cy - sz * 0.85, cx + sz * 1.1, cy - sz * 0.1, cx, cy + sz * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function rhythmRenderLoop(now) {
+      if (!rgState.open || !rgState.inPlay) return;
+      rgState.bgTick++;
+
+      const canvas = document.getElementById('rhythm-canvas');
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const song = RG_SONGS[rgState.songId];
+      const theme = song.theme;
+
+      if (rgState.playing && !rgState.paused) {
+        const dt = Math.min(0.05, (now - rgState.lastTs) / 1000);
+        rgState.lastTs = now;
+        rgState.songTime += dt;
+
+        for (const n of rgState.notes) {
+          if (!n.hit && !n.missed && rgState.songTime - n.time > 0.24) {
+            n.missed = true;
+            rgState.miss++;
+            rgState.combo = 0;
+            spawnRgJudge(n.lane, 'MISS', '#BFA9A6');
+            updateRgHud();
+          }
+        }
+
+        const lastNoteTime = rgState.notes[rgState.notes.length - 1].time;
+        if (rgState.songTime > lastNoteTime + 1.4) {
+          finishRhythmSong();
+        }
+      } else {
+        rgState.lastTs = now;
+      }
+
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      if (theme === 'daylight') {
+        grad.addColorStop(0, '#5AA9E6');
+        grad.addColorStop(0.6, '#A3D5FF');
+        grad.addColorStop(1, '#FFF8F0');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 5; i++) {
+          const cx = ((rgState.bgTick * (0.4 + i * 0.12) + i * 140) % (W + 160)) - 80;
+          const cy = 60 + i * 75;
+          drawCloudShape(ctx, cx, cy, 26 + (i % 3) * 8, 'rgba(255,255,255,0.72)', 'rgba(255,255,255,0.25)');
+        }
+      } else if (theme === 'starry') {
+        grad.addColorStop(0, '#141129');
+        grad.addColorStop(0.55, '#2A2250');
+        grad.addColorStop(1, '#4C3D7A');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 36; i++) {
+          const sx = (i * 97) % W;
+          const sy = (i * 53) % (H - 120);
+          const alpha = 0.35 + 0.65 * Math.abs(Math.sin(rgState.bgTick * 0.04 + i));
+          ctx.fillStyle = i % 3 === 0 ? `rgba(247,210,117,${alpha})` : `rgba(255,255,255,${alpha})`;
+          ctx.fillRect(sx, sy, 3, 3);
+        }
+        const mCycle = rgState.bgTick % 120;
+        if (mCycle < 55) {
+          const mx = W * 0.88 - mCycle * (W * 0.014);
+          const my = 40 + mCycle * 5.5;
+          ctx.strokeStyle = 'rgba(247,210,117,0.85)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.lineTo(mx + 42, my - 24);
+          ctx.stroke();
+        }
+      } else {
+        grad.addColorStop(0, '#3D315B');
+        grad.addColorStop(0.5, '#9E6B8B');
+        grad.addColorStop(1, '#F5B89E');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 20; i++) {
+          const sx = (i * 83) % W;
+          const sy = (i * 41) % (H * 0.55);
+          ctx.fillStyle = 'rgba(255,249,248,0.6)';
+          ctx.fillRect(sx, sy, 2.5, 2.5);
+        }
+      }
+
+      const padX = Math.max(16, W * 0.06);
+      const laneW = (W - padX * 2) / 4;
+      const hitY = H - 86;
+      const fallSpeed = Math.max(320, H * 0.68);
+
+      for (let i = 0; i < 4; i++) {
+        const lx = padX + i * laneW;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)';
+        ctx.fillRect(lx, 0, laneW, H);
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(lx, 0, laneW, H);
+
+        if (rgState.laneFlash[i] > 0) {
+          ctx.fillStyle = `rgba(255, 248, 220, ${rgState.laneFlash[i] * 0.35})`;
+          ctx.fillRect(lx, 0, laneW, H);
+          rgState.laneFlash[i] = Math.max(0, rgState.laneFlash[i] - 0.08);
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(padX, hitY);
+      ctx.lineTo(W - padX, hitY);
+      ctx.stroke();
+
+      for (const n of rgState.notes) {
+        if (n.hit || n.missed) continue;
+        const dt = n.time - rgState.songTime;
+        const ny = hitY - dt * fallSpeed;
+        if (ny < -50 || ny > H + 40) continue;
+        const cx = padX + (n.lane + 0.5) * laneW;
+
+        if (theme === 'daylight') {
+          drawCloudShape(ctx, cx, ny, 20, '#FFFFFF', '#4A90E2');
+        } else if (theme === 'starry') {
+          const tailGrad = ctx.createLinearGradient(cx, ny, cx, ny - 46);
+          tailGrad.addColorStop(0, 'rgba(247,210,117,0.85)');
+          tailGrad.addColorStop(1, 'rgba(247,210,117,0)');
+          ctx.fillStyle = tailGrad;
+          ctx.fillRect(cx - 5, ny - 46, 10, 46);
+          drawStarShape(ctx, cx, ny, 16, 7, '#F7D275', '#FFF9F8');
+        } else {
+          drawHeartShape(ctx, cx, ny, 18, '#F29EB0', '#FFF9F8');
+        }
+      }
+
+      const keyLabels = ['D', 'F', 'J', 'K'];
+      for (let i = 0; i < 4; i++) {
+        const cx = padX + (i + 0.5) * laneW;
+        const pressOffset = rgState.laneFlash[i] > 0.2 ? 4 : 0;
+        if (theme === 'daylight') {
+          drawCloudShape(ctx, cx, hitY + pressOffset, 24, '#FFFFFF', '#3B82F6');
+        } else if (theme === 'starry') {
+          drawStarShape(ctx, cx, hitY + pressOffset, 21, 9, '#F7D275', '#4A3533');
+        } else {
+          drawHeartShape(ctx, cx, hitY + pressOffset, 22, '#FEF2F1', '#6D4E4B');
+        }
+        ctx.fillStyle = '#4A3533';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(keyLabels[i], cx, hitY + 38);
+      }
+
+      for (let i = rgState.particles.length - 1; i >= 0; i--) {
+        const pt = rgState.particles[i];
+        pt.dx += pt.vx;
+        pt.dy += pt.vy;
+        pt.life -= 0.05;
+        if (pt.life <= 0) { rgState.particles.splice(i, 1); continue; }
+        const cx = padX + (pt.lane + 0.5) * laneW + pt.dx;
+        ctx.fillStyle = pt.col;
+        ctx.globalAlpha = pt.life;
+        ctx.fillRect(cx - 2.5, hitY + pt.dy - 2.5, 5, 5);
+        ctx.globalAlpha = 1;
+      }
+
+      for (let i = rgState.judgements.length - 1; i >= 0; i--) {
+        const jd = rgState.judgements[i];
+        jd.life -= 0.04;
+        if (jd.life <= 0) { rgState.judgements.splice(i, 1); continue; }
+        const cx = padX + (jd.lane + 0.5) * laneW;
+        ctx.save();
+        ctx.globalAlpha = jd.life;
+        ctx.fillStyle = jd.color;
+        ctx.font = '900 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(jd.text, cx, hitY - 34 - (1 - jd.life) * 18);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(rhythmRenderLoop);
+    }
+
+    document.getElementById('rhythm-canvas').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const canvas = e.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const padX = Math.max(16, rect.width * 0.06);
+      const laneW = (rect.width - padX * 2) / 4;
+      const lane = Math.floor((x - padX) / laneW);
+      if (lane >= 0 && lane < 4) triggerRgLane(lane);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!rgState.open || !rgState.inPlay) return;
+      const map = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
+      if (map[e.code] !== undefined && !e.repeat) {
+        triggerRgLane(map[e.code]);
+      }
+    });
 
     window.addEventListener('resize', fitViewToScreen);
     fitViewToScreen();
