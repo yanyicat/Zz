@@ -1906,67 +1906,120 @@
       }
 
       // 3. 挑染模式
-      if (av.gradientMode === 'streaks') {
-        for (let y = 7; y <= 14; y++) {
-          grid[y][7] = 'T'; grid[y][20] = 'T';
+    function drawCuteChibiSprite(ctx, cx, footY, av, tick = 0, walkPhase = 0, isSitting = false, isSleeping = false) {
+      const hMain = av.hairColor || '#7A6363';
+      const hDark = shadeHex(hMain, -25);
+      const hLight = shadeHex(hMain, 35);
+      const hTip = av.tipColor || '#F3B4C2';
+      const oMain = av.outfitColor || '#FFF9F8';
+      const oShadow = shadeHex(oMain, -22);
+      const rCol = av.ribbonColor || '#6D4E4B';
+      const eyeCol = av.eyeColor || '#4A3533';
+
+      const pal = {
+        'O': PAL.outline,
+        'H': hMain,
+        'D': hDark,
+        'L': hLight,
+        'T': av.gradientMode !== 'none' ? hTip : hMain,
+        'S': PAL.skin,
+        'E': eyeCol,
+        'W': PAL.pureWhite,
+        'C': oMain,
+        'V': oShadow,
+        'R': rCol
+      };
+
+      // 圖二同款 16×22 極簡日系迷你點陣小人（頭小巧、長瀏海垂落兩側、純粹1x2豆豆眼、無怪異陰影）
+      const grid = [
+        "....OOOOOOOO....",
+        "...OHHHHHHHHO...",
+        "..OHHLLLLLLHHO..",
+        ".OHHHHHHHHHHHHO.",
+        ".OHHDDDDDDDDHHO.",
+        ".OHHDSSSSSSDHHO.",
+        ".OHHSSSSSSSSHHHO",
+        ".OHHSESSSSESHHHO",
+        ".OHHSESSSSESHHO.",
+        ".OHTSSSSSSSSHTHO",
+        "..OOTOOOOOOTOO..",
+        "..OOTWWRRWWTOO..",
+        ".OHTTCCCCCCSTHO.",
+        ".OHTCCCCCCCCSHO.",
+        "..OOTVVVVVVTOO..",
+        "...OOWWWWWWWOO..",
+        "....OOOOOOOOO...",
+        ".....OSSO.OSSO..",
+        ".....ORRO.ORRO..",
+        "......OO...OO...",
+        "................",
+        "................"
+      ].map(r => r.split(''));
+
+      // 1. 瀏海微調
+      if (av.bangs === 'blunt') {
+        for (let x = 4; x <= 11; x++) grid[5][x] = 'H';
+      } else if (av.bangs === 'hime') {
+        for (let x = 4; x <= 11; x++) grid[5][x] = 'H';
+        grid[6][4] = 'H'; grid[6][11] = 'H';
+        grid[7][4] = 'H'; grid[7][11] = 'H';
+      }
+
+      // 2. 髮型變化（短髮 / 雙馬尾 / 長髮）
+      if (av.hairstyle === 'bob') {
+        grid[9][2] = '.'; grid[9][13] = '.';
+        grid[12][1] = '.'; grid[12][2] = '.'; grid[12][13] = '.'; grid[12][14] = '.';
+        grid[13][1] = '.'; grid[13][2] = '.'; grid[13][13] = '.'; grid[13][14] = '.';
+      } else if (av.hairstyle === 'twintails' || av.hairstyle === 'lowtwins') {
+        const ty = av.hairstyle === 'twintails' ? 4 : 7;
+        grid[ty][1] = 'W'; grid[ty][14] = 'W';
+        for (let y = ty + 1; y <= ty + 5; y++) {
+          grid[y][0] = 'O'; grid[y][1] = y >= ty + 4 ? 'T' : 'H';
+          grid[y][14] = y >= ty + 4 ? 'T' : 'H'; grid[y][15] = 'O';
         }
       }
 
-      // 4. 眨眼或閉眼睡覺
+      // 3. 眨眼 / 閉眼睡覺
       const blink = isSleeping || ((tick % 160) > 153);
       if (blink) {
-        grid[10][9] = 'S'; grid[10][10] = 'S'; grid[10][17] = 'S'; grid[10][18] = 'S';
-        grid[11][9] = 'O'; grid[11][10] = 'O'; grid[11][17] = 'O'; grid[11][18] = 'O';
-        grid[12][9] = 'S'; grid[12][10] = 'S'; grid[12][17] = 'S'; grid[12][18] = 'S';
+        grid[7][5] = 'S'; grid[7][10] = 'S';
+        grid[8][5] = 'O'; grid[8][10] = 'O';
       }
 
-      // 5. 星辰白緞帶頭飾
+      // 4. 頭側小白緞帶
       if (av.starPin !== false) {
-        grid[4][21] = 'W'; grid[4][22] = 'W';
-        grid[5][21] = 'W'; grid[5][22] = 'L';
-        grid[6][22] = 'W'; grid[7][23] = 'W';
+        grid[2][12] = 'W'; grid[3][13] = 'W';
       }
 
-      // 6. 懷抱軟綿綿垂耳玩偶（睡覺或勾選時）
+      // 5. 懷抱迷你垂耳小熊
       if (av.holdBear || isSleeping) {
-        const bear = [
-          "..OO...OO..",
-          ".OWWO.OWWO.",
-          ".OWOOWOOWO.",
-          ".OWWRRRWWO.",
-          "..OOOOOOO.."
-        ];
-        for (let by = 0; by < bear.length; by++) {
-          for (let bx = 0; bx < bear[by].length; bx++) {
-            const ch = bear[by][bx];
-            if (ch !== '.') grid[17 + by][8 + bx] = ch;
-          }
-        }
-        grid[19][7] = 'S'; grid[19][20] = 'S';
+        grid[11][6] = 'O'; grid[11][9] = 'O';
+        grid[12][6] = 'W'; grid[12][7] = 'W'; grid[12][8] = 'W'; grid[12][9] = 'W';
+        grid[13][6] = 'W'; grid[13][7] = 'R'; grid[13][8] = 'R'; grid[13][9] = 'W';
+        grid[14][6] = 'O'; grid[14][7] = 'O'; grid[14][8] = 'O'; grid[14][9] = 'O';
       }
 
-      // 7. 走路步伐 / 坐姿收腳
+      // 6. 走路步伐 / 坐姿收腳
       const walkFrame = walkPhase !== 0 ? (Math.sin(walkPhase) > 0 ? 1 : 2) : 0;
       if (isSitting || isSleeping) {
-        for (let y = 26; y <= 30; y++) {
-          for (let x = 8; x <= 19; x++) grid[y][x] = '.';
+        for (let y = 17; y <= 19; y++) {
+          for (let x = 4; x <= 11; x++) grid[y][x] = '.';
         }
-        grid[25][9] = 'M'; grid[25][10] = 'M'; grid[25][17] = 'M'; grid[25][18] = 'M';
+        grid[16][5] = 'R'; grid[16][6] = 'R'; grid[16][9] = 'R'; grid[16][10] = 'R';
       } else if (walkFrame === 1) {
-        grid[26][9] = 'M'; grid[26][10] = 'M'; grid[27][9] = 'O'; grid[27][10] = 'O';
-        grid[28][9] = '.'; grid[28][10] = '.'; grid[29][9] = '.'; grid[29][10] = '.';
+        grid[17][5] = 'R'; grid[18][5] = 'O'; grid[19][5] = '.';
       } else if (walkFrame === 2) {
-        grid[26][17] = 'M'; grid[26][18] = 'M'; grid[27][17] = 'O'; grid[27][18] = 'O';
-        grid[28][17] = '.'; grid[28][18] = '.'; grid[29][17] = '.'; grid[29][18] = '.';
+        grid[17][10] = 'R'; grid[18][10] = 'O'; grid[19][10] = '.';
       }
 
+      // 繪製點陣矩陣（每格 3×3 像素，整體 48×60 精緻嬌小比例）
       const pxSize = 3;
       const bob = walkPhase !== 0 ? Math.abs(Math.sin(walkPhase)) * 3 : (Math.floor(tick / 28) % 2) * 2;
-      const startX = Math.round(cx - (28 * pxSize) / 2);
-      const startY = Math.round(footY - (30 * pxSize) - bob + (isSitting ? 12 : 0));
+      const startX = Math.round(cx - (16 * pxSize) / 2);
+      const startY = Math.round(footY - (20 * pxSize) - bob + (isSitting ? 8 : 0));
 
       for (let y = 0; y < grid.length; y++) {
-        for (let x = 0; x < 28; x++) {
+        for (let x = 0; x < 16; x++) {
           const ch = grid[y][x];
           if (ch !== '.' && pal[ch]) {
             pxRect(startX + x * pxSize, startY + y * pxSize, pxSize, pxSize, pal[ch], ctx);
@@ -1974,6 +2027,7 @@
         }
       }
     }
+
 
     function drawPixelGirlSprite(ctx, cx, footY, av, tick = 0, walkPhase = 0, isSitting = false) {
       // 1. 坐在沙發上且有自繪坐姿 PNG 時優先使用坐姿圖
