@@ -1798,15 +1798,7 @@
       const b = Math.min(255, Math.max(0, (num & 0xff) + amt));
       return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
     }
-        function drawCuteChibiSprite(ctx, cx, footY, av, tick = 0, walkPhase = 0, isSitting = false, isSleeping = false) {
-      const hMain = av.hairColor || '#7A6363';
-      const hDark = shadeHex(hMain, -25);
-      const hLight = shadeHex(hMain, 35);
-      const hTip = av.tipColor || '#F3B4C2';
-      const oMain = av.outfitColor || '#FFF9F8';
-      const oShadow = shadeHex(oMain, -22);
-      const rCol = av.ribbonColor || '#6D4E4B';
-      const eyeCol = av.eyeColor || '#4A3533';
+
 
       const pal = {
         'O': PAL.outline,
@@ -1821,7 +1813,6 @@
         'V': oShadow,
         'R': rCol
       };
-
 
       // 圖二同款 16×22 極簡日系迷你點陣小人（頭小巧、長瀏海垂落兩側、純粹1x2豆豆眼、無怪異陰影）
       const grid = [
@@ -1920,7 +1911,6 @@
         }
       }
     }
-
 
     function drawPixelGirlSprite(ctx, cx, footY, av, tick = 0, walkPhase = 0, isSitting = false) {
       // 1. 坐在沙發上且有自繪坐姿 PNG 時優先使用坐姿圖
